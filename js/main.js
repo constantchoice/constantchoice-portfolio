@@ -25,46 +25,175 @@ window.addEventListener('load', () => {
 async function initSignature() {
     const container = document.querySelector('#page1 .page-content');
     if (!container) return;
-    
-    // Контейнер для SVG
+
     const signatureContainer = document.createElement('div');
     signatureContainer.className = 'signature-container';
     container.appendChild(signatureContainer);
-    
-    // ===== НАСТРОЙКИ =====
+
     const signature = new AnimatedSignature({
-        duration: 22,              // Время рисования (сек)
-        delay: 0.5,                // Задержка перед началом (сек)
-        fillColor: '#999999',      
-        pointCount: 1500,          // Количество точек
-        easing: 'ease-in-out',
-        scale: 1,                 
-        
-        // ===== ПОЗИЦИОНИРОВАНИЕ =====
+        duration: 16,
+        delay: 0.2,
+        fillColor: '#999999',
+        scale: 1,
+
+        pathData: 'm1288.47,631.58c-198.03,331.4-874.51,216.72-642.67,90.94,1-.49,10.69-3.63,9.39,8.06-.93,8.32,11.94,8.22,15.61,8s5.83-.33,10.5,3.17c23.02,12.79-32.38-.36-49.83,26.08-11.92,17.01,12.68,13.91,17.33,12.75,5.2-1.3,8.33-3.83,18.67-3.67s17.33-1,24-5.83,18.57-6.92,25.17-8c5.94-.98,15.31-2.24,6.79-5.46-8.85-3.35-18.47,7.37-22.34,13.51-3.25,5.16,4.42,14.43,22.38,2.28,16.05-10.86,23.67-12.5,27.5-12.83s12.67-1.83,5.5,8.17,5,5.83,7.5,4.5,12.37-7.75,14.17-9.17,6.33-7-1.33-3-20.07,18.21-18.22,25.67c1.33,5.39,9.56,11.5,20.89,2.17s13.67-14.5,14-23.5-3.33-11.33-9.33-6.33-15.42,14.13-12.83,21.04c1.31,3.49,3.97,1.54,4.65,1.39,19.54-7.99,38.01.51,38.01.51-4.22-12.46-4.82-27.31-2.06-31,6.62-8.86.21,3.27-4.11,9.78s-7.78,26.89-7.67,28.67c1.4,3.83,20.76-29.06,22.11-29.67,1.46-1.46,7.14-6.36,7.22-.33s-1.83,7.33-2.39,15.56c-.37,5.44,1.79,11.1,9.67,6.2,3.81-2.37,14.58-7.92,18.33-10.54,5.32-3.71,11.57-13.29,12.65-15.51,6.98-15.77-26.63,12.23-22.15,21.62,1.33,4.15,7.2,6.58,14.83,2.11s16.93-6.01,20.72-6.72c3.91-.74,16.18-4.9,20.89-6.06,2.49-.61,10.46-2.89,4.13.25-2.71,1.34-11.46,8.86-13.02,18.08s-2.94,11.95-5.22,15.78c-3.27,5.5-10.25-.03-11.22-2.84-3.47-10,47.11-52.28,49.14-63.83.61-3.5-.39-22.5-3.94-10.5s-11.38,31.9-6.97,44.06c4.39,12.11,13.33,16.22,17.78,2.22,4.44-14-7.14-30.21-24.15-29.33-17.16.89-26.19,5.98-18.3,9.78,13.22,6.36,48.64-6.64,77.06-1.44,11.05,2.02,13.46,4.03,14.5.83,1.04-3.2,2.39-6.5.39-3.17-1.07,1.78-4.55,8.51-8.2,16.67-3.19,7.14-8.99,14.38-14.3,17.49-21.09,11.65-17.84-18.47-1.44-23.5,7.33-2.22,6.89,2.22,6.22,5.56,3.58-3.89,9.94-7.44,9.44-1.06-.5,6.39,3.89,11.56,9.89,11.06s11.89-6.39,19.11-21,10.17-22.56,5.17-12.67-14.39,27.44-14.5,31c-.11,3.56,1.22,5.11,6.11.56,4.89-4.56,13.67-14.89,16.33-16.56,2.67-1.67,7.33-4.11,4.33,6.78s-.78,21.94,9.33,19.64,22.21-38.07,25.53-44.61c3.32-6.54,10.42-20.14,10.75-22.97s-3.5,2.97-5.67,6.57c-2.17,3.6-16.04,32.08-17.67,35.43-4.28,8.83-6.83,23,6.17,17.5s15-21.33,11.83-26.67-13.18-10.67-20.42-8.83-2.41,3.83,2.09,3.67c4.5-.17,29-3.63,34.5-3.5,8.96.21,14.86,5.61,15,10.61s-2.85-4.21-4.47-5.78-5.07.71-7.24,3.08-15.99,24.36-2.9,29.19c13.08,4.83,43.28-27.94,47.69-45.44,4.42-17.5,4.25-22.08,2.58-20.67s-19.21,52.67-19.33,62c-.11,8.69,2.42-2.33,4.42-5.38s5.25-6.54,9.17-8.04,7.83-.83,6.83,6.92c-1,7.75-.33,10.42-.25,14,.08,3.58,4.75,10.79,12.42,4.73,7.67-6.06,22.31-23.12,24.19-26.34,1.89-3.22,4-7.48-2.22-5.07s-20.56,18.63-20.33,24.85,10.22,9.11,18.78,3.56c8.56-5.56,16.56-11,20.11-19.11,3.56-8.11,1.56-7.22-1.22-5.11s-12.89,15.67.94,21c13.83,5.33,33-21.67,36.83-26.83s2.33.6.33,4.26-9.08,17.99-9.75,21.82c-.67,3.83.22,5.38,2.58,3.25,2.78-2.5,10.13-51.67,8.73-61.67s-4.57-.55-2.23,2.57,10.17,16.6,27.5,17.76,40.67,3.16,46.17,9,.51,19.62-6.83,18.67c-.75-.1-1.48,2.39-2.14,2.75-1.07.58-.53-6.08-.53-11.25s-.5-10-8.33-7.5-24.33,13-22.83,24.67,14,11.5,27,6,14.83-1.5,17.33.67,13.08,2.33,20.33.17c8.25-2.47,19.67-10.5,10.17-14.17s-21.5.67-20.5,5,15.83,3,24.17-8.67c8.33-11.67,2-13.5-5.5-8.83s-25.58,23.03-16.33,34.5,21,13.39,46.6,8.65',
+
+        viewBox: {
+            x: 244,
+            y: 69,
+             width: 1432, height: 1432
+        },
+
+        baseWidth: 2.8448,
+        thicknessScale: 0.85,
+
+        sampleStep: 0.5,
+        maxSamples: 1200,
+        maxDpr: 2.5,
+
+        distancesHex: '3020302e303335333734333339333331333920302e3130373730313535313533+\
+			30343820302e323237393230303235303538303720302e323332353039393438+\
+			31333930313220302e32333635333837353336383933353120302e3234323032+\
+			3533383237353031393320302e32343936303033333030303333373120302e32+\
+			373132313536333336383238393320302e323830303634323331373232323136+\
+			20302e32383937383636323937363632303820302e3239323934383131343938+\
+			3739333820302e323936343239393235303933323920302e3331353138313736+\
+			3837303333343220302e33313832363130363233333237363220302e33323036+\
+			323437393431363434333420302e33323734353631303031363134313820302e+\
+			33333232323937323336323736353420302e3333383434353236333731383630+\
+			3120302e33353630363233373337363732323720302e33353832313235303737+\
+			373334363120302e33363130313731393331363535373820302e333638323934+\
+			30393338343936373320302e33373033333034323030363236323820302e3337+\
+			3834363536313439313232303820302e33373933343038333837313932353920+\
+			302e33383437393937393039353130373820302e333838303438383137313737+\
+			34303820302e33393238393637343433343330373820302e3430393331363634+\
+			3231373936323120302e34313235383039383534303338373420302e34313537+\
+			343732393437343537343620302e34323233393738393933373333313220302e+\
+			34323433383231303630373732393220302e3432383235313035343030333138+\
+			3920302e343332323033303031373830303420302e3433343032313633333037+\
+			3137353220302e34333738343534353932353639343920302e34353839373938+\
+			343130363038353120302e34363230363933383439323239343620302e343635+\
+			32383433313936363238393520302e343736363535373830303138363720302e+\
+			34373836393433383836343434343720302e3439373536373831393931363735+\
+			20302e35303034363438323033373533333420302e3530333031393833303237+\
+			3736383220302e35303733343038353632313334393420302e35323339363832+\
+			343237353231303120302e35343031323637353630313633323620302e353433+\
+			383531373830353835333220302e35343931383336373433393832373220302e+\
+			35363635343636343531393037373320302e3536393137343730333034323430+\
+			3720302e35373238303534353830363931333820302e35393231383732303834+\
+			353937323220302e35393435353333353232303931303220302e353936383236+\
+			33353837323236343420302e35393836323033353232383536343320302e3630+\
+			31343936393237323331383220302e3631313739363038313937313434392030+\
+			2e36313833323633363833313037343220302e36323530303736353831353832+\
+			343420302e363335343431343130303336393220302e36333738343734383532+\
+			353330343520302e36343130393537383737373937333420302e363436393432+\
+			34313933303930353120302e36353038303431353233333730383520302e3636+\
+			3135333738373631383338313920302e36363432333830303432333938363720+\
+			302e37313232393232393136383736353920302e373136343036363839323836+\
+			30373420302e37323135323139383233393732303620302e3732323537313534+\
+			3935343632323920302e37323538343132343832303736313520302e37353534+\
+			373939373238333039333520302e37353835373336313737303838303620302e+\
+			37363332323332363738333434383320302e3738333238323531333338333837+\
+			3620302e37383633343533303738383338353820302e37383934373639353939+\
+			393031383320302e38303331363631353537343938353920302e383037323132+\
+			32393931303033363720302e38313135303930353133393731333620302e3832+\
+			3930313835343938383239363420302e38333230323630333939313533353420+\
+			302e38333538393833373037303732353820302e383531323837373536353634+\
+			34363520302e38353436333536323537333435333420302e3835373533393432+\
+			3638383433313620302e38363439353434383935303932333720302e38373035+\
+			303939333932383833333320302e38373730313032313531353538363720302e+\
+			38383038353730333735303736383220302e3838323932313533373738343432+\
+			3220302e38393133323531333433303132363820302e38393836313533393337+\
+			303031383420302e39303634343539343439363432343820302e393131353833+\
+			37313435363831343920302e39313438383937353131393938343320302e3932+\
+			3030323433373032343930323520302e39323238323435323031323534303120+\
+			302e39333833383836383638383233333920302e393433333132313333323235+\
+			30333920302e393435363734313637323230363320302e393531303231353231+\
+			39393038343820302e39353431383439363535323833303520302e3935373730+\
+			3132323135303738313220302e39363036373639333936333332393220302e39+\
+			363436383634323034373633353520302e393730323237343632393030313238+\
+			20302e39373235333230363739343434303620302e3937353931303438363534+\
+			3735383320302e39393735353230383437363436363120302e39393739373435+\
+			31363535323333203120',
+        widthsHex:    '3020302e38363839313331353735343439343520302e39333034353339353630373834393720302e37393739363430383138333236383520302e39303235383734353332313938393320302e38393434363332323135303636353520302e3931+\
+			3735363937373635373134373920302e37373837353937373530323233363520+\
+			302e39333934303837363334343835363920302e373630333539363532323537+\
+			34353420302e373735323437303834343238343835203120302e373536303238+\
+			35373530323634313120302e37333037303832363932363037353220302e3934+\
+			3935363233313931313839313720302e38343032393435303939393530343920+\
+			302e38323330383730353733373835343920302e393338353839363333323636+\
+			34313520302e37323434303134373135343937333320302e3830383335333737+\
+			3532313337333920302e38353730363737393333333132323220302e37383938+\
+			393237313038363932313620302e38313739303433363039323939333520302e+\
+			353231393934393435353136373320302e353130303333373838393435383836+\
+			20302e37373538353535373238323036333220302e3739393032383631393134+\
+			333620302e39363637303830383730363235373620302e373739333136333430+\
+			33363336323820302e36393538323936383635323230343520302e3838313836+\
+			32333234323338333120302e373937313330353837323139343520302e383137+\
+			35353135393039343935353620302e3536333330333334303438323539322030+\
+			2e35333038353232323637353033363420302e38393339313232303532383035+\
+			363220302e39373932363831303031383138313620302e383231363933323135+\
+			34333732383820302e38313830303237373035303532393820302e3932323735+\
+			3438353033343032393620302e37353433313036313635333137393420302e37+\
+			333731333634323435303635323320302e343739373435333337363134313436+\
+			20302e35303634393033373333393237303720302e3739383932363430343037+\
+			3139303620302e39303230313834323135393137313520302e37373135333533+\
+			393339373336373320302e37373031383637373234303036333720302e383036+\
+			37343838393535313438393920302e3933393335333732333237393634392030+\
+			2e38313433313136383532363935353320302e37363935353934393632393532+\
+			373720302e39343837333132323839343838363520302e373734373234353038+\
+			31353133363520302e37323235383635343430343037393620302e3837383539+\
+			3237343332343937303420302e38313232303637313239373339343820302e39+\
+			313730303136323732303938373520302e373731313237373232303039363134+\
+			20302e38333831313337373132303032373520302e3837393533303138353137+\
+			31383220302e37333031343737373630393334323820302e3735313036303936+\
+			3736353535333420302e38373331393532313330303031373920302e38333539+\
+			3338393235393231343220302e36363936313634393835333836363320302e34+\
+			393931373434343237323938363320302e353030343931313136363134343734+\
+			20302e37353339363933353530343034363620302e3736323734323138373836+\
+			3238373520302e35303633323839383638363138373120302e37383036323633+\
+			323635393032333320302e39333438363334323438333534343120302e373933+\
+			30363138333439393835313820302e3830313236343235343636343138382030+\
+			2e39383336313835393935333132363420302e38333835313530393930393338+\
+			333220302e37373931303038383731363635313320302e383331383239323234+\
+			33343132323820302e37313136313034343233343939343120302e3932333237+\
+			3930323938323731333620302e39363137393638323337323432313620302e37+\
+			383436393538393437353737383920302e383935393536373533363532313335+\
+			20302e39343131383533323037333437333620302e3736343133333337323333+\
+			3333303820302e37373533323931383035343839353420302e39303336343132+\
+			393432393831303220302e383237383138313733363033393820302e38353032+\
+			323431303335383431383920302e34333130323136323430333136303820302e+\
+			34343237353336343330383039333720302e3832303230353330393634303939+\
+			3920302e39373332333531343131373939353220302e38323632303733353831+\
+			333831363520302e36333035323535393735373433313720302e343835333736+\
+			38323134363438333820302e38353138363435353339373537383620302e3935+\
+			3630373339353939373938363820302e38373336363330343837373430332030+\
+			2e37393533353532313936383332353120302e37393233353530353536313037+\
+			363920302e38393939383632303438333338383120302e383030393135393139+\
+			30343534313520302e34383638343335363831343432393920302e3435333738+\
+			3732353032363133383520302e373437383431363935373936343520302e3930+\
+			3135383635343135373631313920302e37323530333236323032373437343620+\
+			302e38303730313834363632353533303220302e393539323731323932393336+\
+			35333920302e38323631313337303938363232323220302e3734373939343833+\
+			3833343532323720302e373238383632323737383836343334203020',
+
         position: {
-            top: '41.5%',
-            left: '49.334%',
+            top: '50%',
+            left: '50%',
             transform: 'translate(-50%, -50%)',
             width: '80%',
             maxWidth: '900px'
         }
     });
-    
-    // ===== ЗАГРУЗКА SVG =====
+
     try {
-        const svgPath = 'images/svg/constantchoice.svg';
-        await signature.loadFromURL(svgPath);
-        
-        // ===== ЗАПУСК АНИМАЦИИ =====
         signature.start(signatureContainer, () => {
-            console.log('✅ constantchoice');
+            console.log('Signature animation complete');
         });
-        
     } catch (error) {
-        console.error('Ошибка загрузки SVG:', error);
+        console.error('Signature initialization error:', error);
     }
-    
-    // Сохраняем в глобальную область
+
     window.signature = signature;
 }
 
@@ -1003,8 +1132,8 @@ function initGallery() {
         {
             name: 'Luxgoth Logo',
             url: 'https://dribbble.com/shots/27034499-Logo-for-motion-designer-Luxgoth',
-            lat: 43.092750, 
-            lng: 131.917228,
+            lat: 59.935537,
+            lng: 30.324068,
             images: [
                 'images/projects/Luxgoth_Logo/1.webp'
             ],
@@ -1020,8 +1149,8 @@ function initGallery() {
         {
             name: 'Candy',
             url: 'https://www.behance.net/constantchoice',
-            lat: 42.966648, 
-            lng: 131.899192,
+            lat: 55.759473,
+            lng: 37.618679,
             images: [
                 'images/projects/Candy/1.webp'
             ],
@@ -1487,15 +1616,117 @@ function initGallery() {
             lat: 46.383484, 
             lng: 15.041508,
             images: [
-                'images/projects/SignalLock/1.webp'
+                'images/projects/SignalLockSoC/1.webp'
             ],
             imagesGallery: [
-                'images/projects/SignalLock/preview/1.webp'
+                'images/projects/SignalLockSoC/preview/1.webp'
             ],
             imageAlts: {
-                'images/projects/SignalLock/1.webp': 'Abstract close-up of a dark figure against a distorted blue-green background, with vibrant cyan highlights, chromatic aberration, and splashing water along the bottom edge.',
+                'images/projects/SignalLockSoC/1.webp': 'Abstract close-up of a dark figure against a distorted blue-green background, with vibrant cyan highlights, chromatic aberration, and splashing water along the bottom edge.',
 
-                'images/projects/SignalLock/preview/1.webp': 'Abstract close-up of a dark figure against a distorted blue-green background, with vibrant cyan highlights, chromatic aberration, and splashing water along the bottom edge.'
+                'images/projects/SignalLockSoC/preview/1.webp': 'Abstract close-up of a dark figure against a distorted blue-green background, with vibrant cyan highlights, chromatic aberration, and splashing water along the bottom edge.'
+            }
+        },
+        {
+            name: 'Abundance',
+            url: 'https://signallock.bandcamp.com/track/abundance',
+            lat: 46.383483, 
+            lng: 15.041507,
+            images: [
+                'images/projects/SignalLockAbu/1.webp'
+            ],
+            imagesGallery: [
+                'images/projects/SignalLockAbu/preview/1.webp'
+            ],
+            imageAlts: {
+                'images/projects/SignalLockAbu/1.webp': 'Surreal abstract artwork featuring large flowing cream, pale pink and iridescent organic shapes against a dark background. Bright reflected lights shimmer across a rippling surface near the top, while smooth liquid-like forms curve and overlap in the foreground with subtle green and dark accents.',
+
+                'images/projects/SignalLockAbu/preview/1.webp': 'Surreal abstract artwork featuring large flowing cream, pale pink and iridescent organic shapes against a dark background. Bright reflected lights shimmer across a rippling surface near the top, while smooth liquid-like forms curve and overlap in the foreground with subtle green and dark accents.'
+            }
+        },
+        {
+            name: 'Altitude',
+            url: 'https://signallock.bandcamp.com/track/altitude',
+            lat: 46.383482, 
+            lng: 15.041506,
+            images: [
+                'images/projects/SignalLockAlt/1.webp'
+            ],
+            imagesGallery: [
+                'images/projects/SignalLockAlt/preview/1.webp'
+            ],
+            imageAlts: {
+                'images/projects/SignalLockAlt/1.webp': 'Highly abstract digital artwork resembling fluid metallic surfaces folded and stretched into organic shapes. Glossy silver and white forms contrast with deep black areas and vivid red, cyan and iridescent color fringes.',
+
+                'images/projects/SignalLockAlt/preview/1.webp': 'Highly abstract digital artwork resembling fluid metallic surfaces folded and stretched into organic shapes. Glossy silver and white forms contrast with deep black areas and vivid red, cyan and iridescent color fringes.'
+            }
+        },
+        {
+            name: 'Cityspeak',
+            url: 'https://signallock.bandcamp.com/track/cityspeak',
+            lat: 46.383481, 
+            lng: 15.041505,
+            images: [
+                'images/projects/SignalLockCiS/1.webp'
+            ],
+            imagesGallery: [
+                'images/projects/SignalLockCiS/preview/1.webp'
+            ],
+            imageAlts: {
+                'images/projects/SignalLockCiS/1.webp': 'Experimental nighttime urban artwork with a dark, heavily distorted city scene. Blurred luminous structures, thin white and blue light traces and hazy reflections emerge from deep shadows, creating the impression of a disorienting futuristic alleyway.',
+
+                'images/projects/SignalLockCiS/preview/1.webp': 'Experimental nighttime urban artwork with a dark, heavily distorted city scene. Blurred luminous structures, thin white and blue light traces and hazy reflections emerge from deep shadows, creating the impression of a disorienting futuristic alleyway.'
+            }
+        },
+        {
+            name: 'Ghost Thorns',
+            url: 'https://signallock.bandcamp.com/track/ghost-thorns-dub',
+            lat: 46.383480, 
+            lng: 15.041504,
+            images: [
+                'images/projects/SignalLockGhT/1.webp'
+            ],
+            imagesGallery: [
+                'images/projects/SignalLockGhT/preview/1.webp'
+            ],
+            imageAlts: {
+                'images/projects/SignalLockGhT/1.webp': 'Pale mint-green and ivory abstract composition made of overlapping elongated, ribbon-like forms. Smooth folded surfaces, narrow pointed edges and subtle blue-gray shadows create a delicate, layered structure with a soft, almost translucent appearance.',
+
+                'images/projects/SignalLockGhT/preview/1.webp': 'Pale mint-green and ivory abstract composition made of overlapping elongated, ribbon-like forms. Smooth folded surfaces, narrow pointed edges and subtle blue-gray shadows create a delicate, layered structure with a soft, almost translucent appearance.'
+            }
+        },
+        {
+            name: 'Lexicon',
+            url: 'https://signallock.bandcamp.com/album/lexicon',
+            lat: 46.383489, 
+            lng: 15.041508,
+            images: [
+                'images/projects/SignalLockLex/1.webp'
+            ],
+            imagesGallery: [
+                'images/projects/SignalLockLex/preview/1.webp'
+            ],
+            imageAlts: {
+                'images/projects/SignalLockLex/1.webp': 'Dark abstract digital artwork featuring blurred teal and cyan shapes, fragmented geometric patterns and scattered pixel-like details. Luminous structures emerge from a predominantly black background, with layered distortion and subtle green-blue highlights.',
+
+                'images/projects/SignalLockLex/preview/1.webp': 'Dark abstract digital artwork featuring blurred teal and cyan shapes, fragmented geometric patterns and scattered pixel-like details. Luminous structures emerge from a predominantly black background, with layered distortion and subtle green-blue highlights.'
+            }
+        },
+        {
+            name: 'Machine Language',
+            url: 'https://signallock.bandcamp.com/track/machine-language',
+            lat: 46.383488, 
+            lng: 15.041509,
+            images: [
+                'images/projects/SignalLockMaL/1.webp'
+            ],
+            imagesGallery: [
+                'images/projects/SignalLockMaL/preview/1.webp'
+            ],
+            imageAlts: {
+                'images/projects/SignalLockMaL/1.webp': 'Abstract geometric artwork composed of intricate icy blue, white and black forms. Glossy, translucent structures overlap with thin intersecting lines, creating a complex mechanical-looking composition against contrasting black and white shapes.',
+
+                'images/projects/SignalLockMaL/preview/1.webp': 'Abstract geometric artwork composed of intricate icy blue, white and black forms. Glossy, translucent structures overlap with thin intersecting lines, creating a complex mechanical-looking composition against contrasting black and white shapes.'
             }
         }
         

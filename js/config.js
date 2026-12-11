@@ -484,7 +484,7 @@ const CONFIG = {
                     }
                 }
             },
-                        {
+            {
                 image: 'images/page4/item9/main.webp',
                 alt: 'Monochrome editorial portrait of a person with dark paint across the face and chest and an intricate upper-arm tattoo',
                 title: 'SILVER ARCHIVE',

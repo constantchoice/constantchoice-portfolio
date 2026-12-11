@@ -534,17 +534,17 @@ animateLineTransition(line, fromCorner, level) {
     if (isThemeSwitch && targetPageElement) {
         tempPageElement = targetPageElement.cloneNode(true);
         tempPageElement.id = 'temp-theme-page';
-        
+
         if (this.currentTheme === 'light') {
             tempPageElement.classList.add('dark-theme-content');
         } else {
             tempPageElement.classList.add('light-theme-content');
         }
-        
+
         // ===== НАХОДИМ ПРОКРУЧИВАЕМЫЙ КОНТЕЙНЕР =====
         let scrollableContainer = null;
         let scrollTop = 0;
-        
+
         if (targetPageElement.id === 'page4') {
             scrollableContainer = targetPageElement.querySelector('.page4-container');
             if (scrollableContainer) {
@@ -552,7 +552,6 @@ animateLineTransition(line, fromCorner, level) {
                 console.log('Найден page4-container, scrollTop:', scrollTop);
             }
         } else {
-            // Для других страниц (если есть прокрутка)
             const possibleContainers = targetPageElement.querySelectorAll('[style*="overflow-y"]');
             for (let container of possibleContainers) {
                 if (container.scrollHeight > container.clientHeight) {
@@ -562,8 +561,7 @@ animateLineTransition(line, fromCorner, level) {
                 }
             }
         }
-        // ============================================
-        
+
         tempPageElement.style.position = 'fixed';
         tempPageElement.style.top = '0';
         tempPageElement.style.left = '0';
@@ -572,30 +570,46 @@ animateLineTransition(line, fromCorner, level) {
         tempPageElement.style.zIndex = '2';
         tempPageElement.style.visibility = 'visible';
         tempPageElement.style.pointerEvents = 'none';
-        
+
         document.body.appendChild(tempPageElement);
-        
+
         // ===== ВОССТАНАВЛИВАЕМ ПРОКРУТКУ =====
         if (scrollableContainer) {
-            // Ищем такой же контейнер в клоне
             let clonedContainer = null;
-            
+
             if (targetPageElement.id === 'page4') {
                 clonedContainer = tempPageElement.querySelector('.page4-container');
             } else {
-                // По классу или по позиции
                 const containerClass = scrollableContainer.className;
                 clonedContainer = tempPageElement.querySelector('.' + containerClass.split(' ')[0]);
             }
-            
+
             if (clonedContainer) {
-                // Временно отключаем анимацию прокрутки
                 clonedContainer.style.scrollBehavior = 'auto';
                 clonedContainer.scrollTop = scrollTop;
                 console.log('Восстановлен scrollTop:', scrollTop);
             }
         }
-        // ====================================
+
+        const isProjectGalleryPage = targetPageElement.id === 'page2'
+            || targetPageElement.querySelector('.gallery-container') !== null;
+
+        const origCanvas = targetPageElement.querySelector('canvas');
+        const cloneCanvas = tempPageElement.querySelector('canvas');
+
+        if (!isProjectGalleryPage && origCanvas && cloneCanvas) {
+            cloneCanvas.width = origCanvas.width;
+            cloneCanvas.height = origCanvas.height;
+            const cloneCtx = cloneCanvas.getContext('2d');
+            if (cloneCtx) {
+                cloneCtx.drawImage(origCanvas, 0, 0);
+            }
+            this._themeSyncOrigCanvas = origCanvas;
+            this._themeSyncCloneCanvas = cloneCanvas;
+        } else {
+            this._themeSyncOrigCanvas = null;
+            this._themeSyncCloneCanvas = null;
+        }
     }
 
     if (currentPageElement && currentPageElement !== targetPageElement) {
@@ -898,6 +912,18 @@ animateLineTransition(line, fromCorner, level) {
         
         maskPath.setAttribute('d', maskPathData);
 
+        if (isThemeSwitch && this._themeSyncOrigCanvas && this._themeSyncCloneCanvas) {
+            const oc = this._themeSyncOrigCanvas;
+            const cc = this._themeSyncCloneCanvas;
+            if (cc.width !== oc.width) cc.width = oc.width;
+            if (cc.height !== oc.height) cc.height = oc.height;
+            const cctx = cc.getContext('2d');
+            if (cctx) {
+                cctx.clearRect(0, 0, cc.width, cc.height);
+                cctx.drawImage(oc, 0, 0);
+            }
+        }
+
         if (progress < 1) {
             requestAnimationFrame(animate);
         } else {
@@ -1001,14 +1027,13 @@ animateLineTransition(line, fromCorner, level) {
         }
     }
 
-    // Функция для проверки, является ли линия最高шего уровня
     isHighestLevel(corner, level) {
         const maxLevel = this.getMaxLevelInCorner(corner);
         return level === maxLevel;
     }
 
     redrawZonesOnly() {
-        // Очищаем только зоны (не трогаем линии!)
+        // Очищаем только зоны
         this.zones.forEach(zone => zone.remove());
         this.zones = [];
 

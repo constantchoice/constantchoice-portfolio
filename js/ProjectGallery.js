@@ -28,6 +28,21 @@ class ProjectGallery {
         this._suppressClickUntil = 0;
         this._dragStart = null;
 
+        // === HOVER DIM (затемнение планеты при наведении на превью) ===
+        this._baseCssFilter = {
+            brightness: 1, contrast: 1, saturate: 1,
+            hueRotate: 0, sepia: 0, grayscale: 0, invert: 0,
+        };
+        this._hoverDim = {
+            active: false,
+            progress: 0,
+            raf: null,
+            startTime: 0,
+            from: 0,
+            to: 0,
+            duration: 0,
+        };
+
         // Инжектим CSS для защиты навигации
         this.injectNavigationStyles();
 
@@ -121,11 +136,17 @@ class ProjectGallery {
                 opacity: 0.9,
                 borderRadius: 5,
                 transitionMs: 250,
-                hoverLineLength: 0.6,
-                hoverLineColor: 'rgba(255, 130, 245, 0.7)',
-                hoverLineThickness: 2,
-                hoverLineGap: 8,
                 hoverBorderColor: 'rgba(255, 255, 255, 0.6)',
+
+                // === ЗАТЕМНЕНИЕ / ПРИГЛУШЕНИЕ ПЛАНЕТЫ ПРИ HOVER НА ПРЕВЬЮ ===
+                hoverDim: {
+                    enabled: true,
+                    brightness: 0.85,     // 0.85 = в пике на 15% темнее
+                    saturation: 0.55,      // 0.55  = в пике на 45% менее насыщенно
+                    inDurationMs: 600,    // скорость затемнения
+                    outDurationMs: 650,   // скорость возврата
+                    easing: 'ease',       // 'linear' | 'ease' | 'ease-in' | 'ease-out'
+                },
             },
 
             light: {
@@ -173,7 +194,6 @@ class ProjectGallery {
                     tonemapper: null,
                     exposure: 1.0,
                 },
-                // Анимация: CSS brightness (1.05 -> 1.0)
                 dynamicCssBrightness: {
                     enabled: true,
                     nearHeight: 6000000,
@@ -182,7 +202,6 @@ class ProjectGallery {
                     farBrightness: 1.05,
                     smoothing: 0.15,
                 },
-                // Анимация: bloom.brightness (-0.49 -> -1.0)
                 dynamicBloomBrightness: {
                     enabled: true,
                     nearHeight: 4500000,
@@ -238,7 +257,6 @@ class ProjectGallery {
                     tonemapper: null,
                     exposure: 1.0,
                 },
-                // Анимация: CSS contrast (1.05 -> 1.0)
                 dynamicImageryContrast: {
                     enabled: true,
                     nearHeight: 1000000,
@@ -247,7 +265,6 @@ class ProjectGallery {
                     farContrast: 1.05,
                     smoothing: 0.15,
                 },
-                // Анимация: Встроенная saturation (0.84 -> 0.8)
                 dynamicImagerySaturation: {
                     enabled: true,
                     nearHeight: 800000,
@@ -271,8 +288,7 @@ class ProjectGallery {
         style.textContent = `
             .gallery-container.is-navigating .globe-preview,
             .gallery-container.is-navigating .globe-marker,
-            .gallery-container.is-navigating .globe-preview-wrap,
-            .gallery-container.is-navigating .globe-preview-line {
+            .gallery-container.is-navigating .globe-preview-wrap {
                 pointer-events: none !important;
             }
             .globe-marker,
@@ -308,6 +324,9 @@ class ProjectGallery {
     rebuildViewer() {
         const savedCamera = this._captureCameraState();
 
+        // Сбрасываем hover-dim
+        this._resetHoverDim();
+
         // === ФИКС МИГАНИЯ: белый оверлей поверх всего перед уничтожением ===
         let cover = null;
         if (this.galleryContainer) {
@@ -332,16 +351,10 @@ class ProjectGallery {
         this._blurStage = null;
         this._handler = null;
 
-        // Примечание: galleryContainer.innerHTML = '' убьёт и cover, поэтому
-        // НЕ очищаем всё подряд, а точечно — удаляем только канвас и оверлеи старого viewer'а.
-        // Cesium создаёт свои DOM-элементы с классом .cesium-viewer, .cesium-widget и т.д.
-        // Самый простой способ — удалить всё, но cover пересоздадим после.
         this.galleryContainer.innerHTML = '';
         if (cover) {
-            // возвращаем cover обратно, если он был удалён вместе с innerHTML
             this.galleryContainer.appendChild(cover);
         } else {
-            // на всякий случай пересоздаём
             cover = document.createElement('div');
             cover.className = 'theme-fade-cover';
             const bg = this.getCurrentTheme() === 'light' ? '#ffffff' : '#2c2c2c';
@@ -384,13 +397,11 @@ class ProjectGallery {
 
         this.projects.forEach(project => this.recreateMarker(project));
 
-        // === ФИКС МИГАНИЯ: снимаем оверлей после первого рендера ===
         if (cover && this.viewer) {
             let removed = false;
             const removeCover = () => {
                 if (removed) return;
                 removed = true;
-                // двойной rAF — гарантия, что канвас уже отрисован в DOM
                 requestAnimationFrame(() => {
                     requestAnimationFrame(() => {
                         cover.style.transition = 'opacity 0.05s ease';
@@ -401,11 +412,7 @@ class ProjectGallery {
                     });
                 });
             };
-
-            // сработает после первого успешного рендера сцены
             this.viewer.scene.postRender.addEventListener(removeCover);
-
-            // страховка: если postRender не выстрелит за 1.5с
             setTimeout(removeCover, 1500);
         }
     }
@@ -487,7 +494,7 @@ class ProjectGallery {
             }
         }
 
-        // Применяем статический CSS-фильтр (базовые значения)
+        // Базовый CSS-фильтр из темы
         this._applyCssFilters(tc);
 
         if (aa.fxaa) scene.postProcessStages.fxaa.enabled = true;
@@ -509,7 +516,7 @@ class ProjectGallery {
         // ===== POST RENDER =====
         this.viewer.scene.postRender.addEventListener(() => {
             this.updateMarkerPositions();
-            this.updateDynamicEffects(tc); // Единый метод для всех новых анимаций
+            this.updateDynamicEffects(tc);
             this.updatePreviewsVisibility();
             this.update3DRotation();
         });
@@ -530,63 +537,146 @@ class ProjectGallery {
         }
     }
 
-    // ==================== НОВЫЙ МЕТОД: CSS-фильтры ====================
+    // ==================== CSS-ФИЛЬТРЫ (единая точка сборки) ====================
     _applyCssFilters(tc) {
-        const canvas = this.viewer.scene.canvas;
         const f = tc.cssFilter;
-        
-        if (f && f.enabled) {
-            const parts = [];
-            if (f.brightness !== 1) parts.push(`brightness(${f.brightness})`);
-            if (f.contrast !== 1) parts.push(`contrast(${f.contrast})`);
-            if (f.saturate !== 1) parts.push(`saturate(${f.saturate})`);
-            if (f.hueRotate !== 0) parts.push(`hue-rotate(${f.hueRotate}deg)`);
-            if (f.sepia !== 0) parts.push(`sepia(${f.sepia})`);
-            if (f.grayscale !== 0) parts.push(`grayscale(${f.grayscale})`);
-            if (f.invert !== 0) parts.push(`invert(${f.invert})`);
-            canvas.style.filter = parts.join(' ') || 'none';
+        if (!f || !f.enabled) {
+            this._baseCssFilter = {
+                brightness: 1, contrast: 1, saturate: 1,
+                hueRotate: 0, sepia: 0, grayscale: 0, invert: 0,
+            };
         } else {
-            canvas.style.filter = '';
+            this._baseCssFilter = {
+                brightness: f.brightness ?? 1,
+                contrast: f.contrast ?? 1,
+                saturate: f.saturate ?? 1,
+                hueRotate: f.hueRotate ?? 0,
+                sepia: f.sepia ?? 0,
+                grayscale: f.grayscale ?? 0,
+                invert: f.invert ?? 0,
+            };
+        }
+        this._pushCssFilter();
+    }
+
+    _pushCssFilter() {
+        const canvas = this.viewer?.scene?.canvas;
+        if (!canvas || !this._baseCssFilter) return;
+        const b = this._baseCssFilter;
+        const dim = this._hoverDim ? this._hoverDim.progress : 0;
+        const hd = this.config.previews.hoverDim;
+
+        let brightness = b.brightness;
+        let saturate = b.saturate;
+
+        if (hd && hd.enabled && dim > 0) {
+            brightness = b.brightness * (1 - dim * (1 - hd.brightness));
+            saturate   = b.saturate   * (1 - dim * (1 - hd.saturation));
+        }
+
+        const parts = [];
+        if (brightness !== 1) parts.push(`brightness(${brightness})`);
+        if (b.contrast !== 1) parts.push(`contrast(${b.contrast})`);
+        if (saturate !== 1) parts.push(`saturate(${saturate})`);
+        if (b.hueRotate !== 0) parts.push(`hue-rotate(${b.hueRotate}deg)`);
+        if (b.sepia !== 0) parts.push(`sepia(${b.sepia})`);
+        if (b.grayscale !== 0) parts.push(`grayscale(${b.grayscale})`);
+        if (b.invert !== 0) parts.push(`invert(${b.invert})`);
+        canvas.style.filter = parts.join(' ') || 'none';
+    }
+
+    // ==================== HOVER DIM ====================
+    _easeValue(t, easing) {
+        switch (easing) {
+            case 'linear': return t;
+            case 'ease-in': return t * t;
+            case 'ease-out': return 1 - (1 - t) * (1 - t);
+            case 'ease':
+            default:
+                return t < 0.5
+                    ? 2 * t * t
+                    : 1 - Math.pow(-2 * t + 2, 2) / 2;
         }
     }
 
-    // ==================== НОВЫЙ МЕТОД: Динамические эффекты ====================
+    _setHoverDim(active) {
+        const cfg = this.config.previews.hoverDim;
+        if (!cfg || !cfg.enabled) return;
+
+        const from = this._hoverDim.progress;
+        const to = active ? 1 : 0;
+        const duration = active ? cfg.inDurationMs : cfg.outDurationMs;
+        const easing = cfg.easing || 'ease';
+
+        // Если уже в целевом состоянии и не анимируемся — ничего не делаем
+        if (!this._hoverDim.raf && from === to) {
+            this._hoverDim.active = active;
+            return;
+        }
+
+        if (this._hoverDim.raf) {
+            cancelAnimationFrame(this._hoverDim.raf);
+            this._hoverDim.raf = null;
+        }
+
+        this._hoverDim.active = active;
+        this._hoverDim.from = from;
+        this._hoverDim.to = to;
+        this._hoverDim.startTime = performance.now();
+        this._hoverDim.duration = Math.max(1, duration);
+
+        const step = () => {
+            const t = Math.min(1, (performance.now() - this._hoverDim.startTime) / this._hoverDim.duration);
+            const eased = this._easeValue(t, easing);
+            this._hoverDim.progress = this._hoverDim.from + (this._hoverDim.to - this._hoverDim.from) * eased;
+            this._pushCssFilter();
+
+            if (t < 1) {
+                this._hoverDim.raf = requestAnimationFrame(step);
+            } else {
+                this._hoverDim.progress = this._hoverDim.to;
+                this._hoverDim.raf = null;
+                this._pushCssFilter();
+            }
+        };
+
+        this._hoverDim.raf = requestAnimationFrame(step);
+    }
+
+    _resetHoverDim() {
+        if (this._hoverDim.raf) {
+            cancelAnimationFrame(this._hoverDim.raf);
+            this._hoverDim.raf = null;
+        }
+        this._hoverDim.progress = 0;
+        this._hoverDim.active = false;
+        this._hoverDim.from = 0;
+        this._hoverDim.to = 0;
+    }
+
+    // ==================== ДИНАМИЧЕСКИЕ ЭФФЕКТЫ ====================
     updateDynamicEffects(tc) {
         const h = this.viewer.camera.positionCartographic.height;
-        const canvas = this.viewer.scene.canvas;
-        const layer = this.viewer.imageryLayers.get(0);
         const pp = this.viewer.scene.postProcessStages;
+        const layer = this.viewer.imageryLayers.get(0);
 
-        // Утилита для расчета интерполяции
         const calcT = (dyn) => {
             if (dyn.farHeight <= dyn.nearHeight) return 0;
             let t = (dyn.farHeight - h) / (dyn.farHeight - dyn.nearHeight);
             return Math.max(0, Math.min(1, t));
         };
 
-        // 1. Светлая тема: dynamicCssBrightness
-        if (tc.dynamicCssBrightness && tc.dynamicCssBrightness.enabled && canvas) {
+        // 1. Светлая тема: dynamicCssBrightness — через _baseCssFilter
+        if (tc.dynamicCssBrightness && tc.dynamicCssBrightness.enabled) {
             const dyn = tc.dynamicCssBrightness;
             const t = calcT(dyn);
             const target = dyn.farBrightness + (dyn.nearBrightness - dyn.farBrightness) * t;
             const s = dyn.smoothing ?? 0.15;
-            
-            // Извлекаем текущее значение из CSS
-            let cur = dyn.farBrightness;
-            const match = canvas.style.filter.match(/brightness\(([\d.]+)\)/);
-            if (match) cur = parseFloat(match[1]);
-            
-            const next = cur + (target - cur) * s;
-            
-            // Обновляем только brightness в CSS
-            let filterStr = canvas.style.filter.replace(/brightness\([\d.]+\)/, `brightness(${next})`);
-            if (!filterStr.includes('brightness')) {
-                filterStr = `brightness(${next}) ${filterStr}`.trim();
-            }
-            canvas.style.filter = filterStr;
+            this._baseCssFilter.brightness += (target - this._baseCssFilter.brightness) * s;
+            this._pushCssFilter();
         }
 
-        // 2. Светлая тема: dynamicBloomBrightness
+        // 2. Светлая тема: dynamicBloomBrightness (WebGL)
         if (tc.dynamicBloomBrightness && tc.dynamicBloomBrightness.enabled && pp && pp.bloom && pp.bloom.enabled) {
             const dyn = tc.dynamicBloomBrightness;
             const t = calcT(dyn);
@@ -595,24 +685,14 @@ class ProjectGallery {
             pp.bloom.uniforms.brightness += (target - pp.bloom.uniforms.brightness) * s;
         }
 
-        // 3. Тёмная тема: dynamicImageryContrast (CSS)
-        if (tc.dynamicImageryContrast && tc.dynamicImageryContrast.enabled && canvas) {
+        // 3. Тёмная тема: dynamicImageryContrast — через _baseCssFilter
+        if (tc.dynamicImageryContrast && tc.dynamicImageryContrast.enabled) {
             const dyn = tc.dynamicImageryContrast;
             const t = calcT(dyn);
             const target = dyn.farContrast + (dyn.nearContrast - dyn.farContrast) * t;
             const s = dyn.smoothing ?? 0.15;
-            
-            let cur = dyn.farContrast;
-            const match = canvas.style.filter.match(/contrast\(([\d.]+)\)/);
-            if (match) cur = parseFloat(match[1]);
-            
-            const next = cur + (target - cur) * s;
-            
-            let filterStr = canvas.style.filter.replace(/contrast\([\d.]+\)/, `contrast(${next})`);
-            if (!filterStr.includes('contrast')) {
-                filterStr = `contrast(${next}) ${filterStr}`.trim();
-            }
-            canvas.style.filter = filterStr;
+            this._baseCssFilter.contrast += (target - this._baseCssFilter.contrast) * s;
+            this._pushCssFilter();
         }
 
         // 4. Тёмная тема: dynamicImagerySaturation (Cesium WebGL)
@@ -666,11 +746,6 @@ class ProjectGallery {
         }, Cesium.ScreenSpaceEventType.WHEEL);
 
         this._handler.setInputAction(() => {
-            this._isUserDragging = true;
-            this._lastInteraction = performance.now();
-        }, Cesium.ScreenSpaceEventType.LEFT_DOWN);
-
-        this._handler.setInputAction(() => {
             this._lastInteraction = performance.now();
         }, Cesium.ScreenSpaceEventType.PINCH_START);
 
@@ -684,12 +759,13 @@ class ProjectGallery {
         const canvas = this.viewer?.scene?.canvas;
         if (!canvas) return;
 
+        // Снимаем старые слушатели
         if (this._canvasNavListeners) {
             const old = this._canvasNavListeners;
             canvas.removeEventListener('wheel', old.wheel);
             canvas.removeEventListener('pointerdown', old.pointerdown);
-            canvas.removeEventListener('pointermove', old.pointermove);
-            canvas.removeEventListener('pointerup', old.pointerup);
+            window.removeEventListener('pointermove', old.pointermove);
+            window.removeEventListener('pointerup', old.pointerup);
             canvas.removeEventListener('touchstart', old.touchstart);
             canvas.removeEventListener('touchmove', old.touchmove);
             this._canvasNavListeners = null;
@@ -736,8 +812,10 @@ class ProjectGallery {
 
         canvas.addEventListener('wheel', wheel, { passive: true });
         canvas.addEventListener('pointerdown', pointerdown, { passive: true });
-        canvas.addEventListener('pointermove', pointermove, { passive: true });
-        canvas.addEventListener('pointerup', pointerup, { passive: true });
+        // pointermove/pointerup — на window, чтобы ловить drag, начавшийся на canvas,
+        // а закончившийся на превью/маркере
+        window.addEventListener('pointermove', pointermove, { passive: true });
+        window.addEventListener('pointerup', pointerup, { passive: true });
         canvas.addEventListener('touchstart', touchstart, { passive: true });
         canvas.addEventListener('touchmove', touchmove, { passive: true });
 
@@ -760,7 +838,7 @@ class ProjectGallery {
             shiftKey: e.shiftKey,
             altKey: e.altKey,
             metaKey: e.metaKey,
-            bubbles: false,
+            bubbles: true,
             cancelable: true,
         });
         canvas.dispatchEvent(evt);
@@ -821,15 +899,13 @@ class ProjectGallery {
         const speed = mc.rotationSpeed ?? 0;
         if (speed === 0) return;
 
-        const now = Cesium.JulianDate.now();
-        const t = now.secondsOfDay;
-
+        const now = performance.now() / 1000;
         this.projects.forEach(project => {
             if (!project._entity3D) return;
-            const pos = project._entity3D.position.getValue(now);
+            const pos = project._entity3D.position.getValue(Cesium.JulianDate.now());
             if (!pos) return;
 
-            const heading = Cesium.Math.toRadians((t * speed) % 360);
+            const heading = Cesium.Math.toRadians((now * speed) % 360);
             const hpr = new Cesium.HeadingPitchRoll(heading, 0, 0);
             project._entity3D.orientation = Cesium.Transforms.headingPitchRollQuaternion(pos, hpr);
         });
@@ -1013,46 +1089,26 @@ class ProjectGallery {
 
             const inner = document.createElement('img');
             inner.src = images[i];
-            inner.alt = project.imageAlts?.[images[i]] ?? ''; 
+            inner.alt = project.imageAlts?.[images[i]] ?? '';
             inner.style.cssText = `width:100%;height:100%;object-fit:cover;display:block;`;
             img.appendChild(inner);
 
-            const lineTop = document.createElement('div');
-            lineTop.className = 'globe-preview-line';
-            lineTop.style.cssText = `
-                position: absolute; left: 50%; top: ${-cfg.hoverLineGap}px;
-                height: ${cfg.hoverLineThickness}px; width: 0;
-                background: ${cfg.hoverLineColor}; border-radius: 999px;
-                transform: translateX(-50%); transition: width 0.25s ease;
-                pointer-events: none;
-            `;
-
-            const lineBot = document.createElement('div');
-            lineBot.className = 'globe-preview-line';
-            lineBot.style.cssText = `
-                position: absolute; left: 50%; bottom: ${-cfg.hoverLineGap}px;
-                height: ${cfg.hoverLineThickness}px; width: 0;
-                background: ${cfg.hoverLineColor}; border-radius: 999px;
-                transform: translateX(-50%); transition: width 0.25s ease;
-                pointer-events: none;
-            `;
-
-            wrap.appendChild(lineTop);
             wrap.appendChild(img);
-            wrap.appendChild(lineBot);
 
             img.addEventListener('mouseenter', () => {
                 if (this._navigating) return;
                 img.style.borderColor = cfg.hoverBorderColor;
-                const w = img.offsetWidth * cfg.hoverLineLength;
-                lineTop.style.width = w + 'px';
-                lineBot.style.width = w + 'px';
+                this._setHoverDim(true);
             });
 
             img.addEventListener('mouseleave', () => {
                 img.style.borderColor = 'rgba(255, 255, 255, 0.15)';
-                lineTop.style.width = '0px';
-                lineBot.style.width = '0px';
+                this._setHoverDim(false);
+            });
+
+            img.addEventListener('pointercancel', () => {
+                img.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+                this._setHoverDim(false);
             });
 
             img.addEventListener('click', (e) => {
@@ -1081,6 +1137,7 @@ class ProjectGallery {
 
             const probe = new Image();
             probe.onload = () => {
+                if (!wrap.isConnected) return;
                 const aspect = probe.naturalWidth / probe.naturalHeight;
                 wrap.dataset.aspect = aspect;
                 const rect = img.getBoundingClientRect();
@@ -1092,7 +1149,7 @@ class ProjectGallery {
             };
             probe.src = images[i];
 
-            els.push({ wrap, img, lineTop, lineBot, angle });
+            els.push({ wrap, img, angle });
         }
 
         project._previewEls = els;
@@ -1106,6 +1163,9 @@ class ProjectGallery {
         if (!project._previewEls) return;
         const cfg = this.config.previews;
         const els = project._previewEls;
+
+        // Сбрасываем hover-dim — превью может исчезнуть под курсором
+        this._setHoverDim(false);
 
         els.forEach(({ wrap }) => { wrap.style.opacity = 0; });
 
@@ -1206,15 +1266,12 @@ class ProjectGallery {
 
         project._entity3D = entity;
 
+        // В Cesium 1.120 Model.readyPromise удалён — используем readyEvent
         const model = entity.model;
-        if (model && model.readyPromise) {
-            model.readyPromise
-                .then(() => {
-                    console.log(`[3D] ✅ Модель загружена: ${path}`);
-                })
-                .catch((err) => {
-                    console.error(`[3D] ❌ Ошибка: ${path}`, err);
-                });
+        if (model && model.readyEvent) {
+            model.readyEvent.addEventListener(() => {
+                console.log(`[3D] ✅ Модель загружена: ${path}`);
+            });
         }
     }
 
@@ -1395,13 +1452,6 @@ class ProjectGallery {
         controller.inertiaZoom = cam.inertiaZoom;
         controller.inertiaSpin = cam.inertiaSpin;
         controller.inertiaTranslate = cam.inertiaTranslate;
-
-        if (cam.zoomFactor !== 1.0) {
-            const canvas = this.viewer.scene.canvas;
-            canvas.addEventListener('wheel', (e) => {
-                e.deltaY = e.deltaY / cam.zoomFactor;
-            }, { passive: true });
-        }
     }
 
     // ==================== СОХРАНЕНИЕ / ВОССТАНОВЛЕНИЕ КАМЕРЫ ====================
@@ -1437,7 +1487,8 @@ class ProjectGallery {
     // ==================== РАЗБРОС КООРДИНАТ ====================
     getRandomOffset(radiusKm, lat) {
         const latDegPerKm = 1 / 111.32;
-        const lngDegPerKm = 1 / (111.32 * Math.cos(lat * Math.PI / 180));
+        const cos = Math.max(1e-6, Math.abs(Math.cos(lat * Math.PI / 180)));
+        const lngDegPerKm = 1 / (111.32 * cos);
 
         const angle = Math.random() * Math.PI * 2;
         const r = Math.sqrt(Math.random()) * radiusKm;
@@ -1513,7 +1564,6 @@ class ProjectGallery {
             if (alts[path]) relevantAlts[path] = alts[path];
         }
 
-        // localStorage — основной канал
         try {
             localStorage.setItem('projectAlts:' + project.url, JSON.stringify(relevantAlts));
         } catch (e) {
@@ -1527,11 +1577,14 @@ class ProjectGallery {
             start: imageIndex.toString(),
         });
 
-        // URL fallback — только для малых словарей (≤ 20)
         if (Object.keys(relevantAlts).length > 0 && Object.keys(relevantAlts).length <= 20) {
             params.set('alts', encodeURIComponent(JSON.stringify(relevantAlts)));
         }
 
-        window.open(`project.html?${params.toString()}`, '_blank');
+        const win = window.open(`project.html?${params.toString()}`, '_blank');
+        if (!win) {
+            // popup blocked fallback
+            location.href = `project.html?${params.toString()}`;
+        }
     }
 }
