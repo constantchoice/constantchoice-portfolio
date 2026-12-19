@@ -57,7 +57,11 @@ class Page4Manager {
         };
         
         this.init();
-        window.addEventListener('resize', () => this.onResize());
+        this._resizeTimer = null;
+        window.addEventListener('resize', () => {
+            if (this._resizeTimer) clearTimeout(this._resizeTimer);
+            this._resizeTimer = setTimeout(() => this.onResize(), 150);
+        });
     }
 
     getPlatformFromUrl(url) {
@@ -82,6 +86,7 @@ class Page4Manager {
         this.createItems();
         this.createBottomImage();
         this.startAnimation();
+        window.page4Manager = this;
     }
     
     createItems() {
@@ -96,7 +101,10 @@ class Page4Manager {
             grid.appendChild(card);
         });
         
-        setTimeout(() => this.alignRowHeights(), 100);
+        setTimeout(() => {
+            this.syncFirstLineWidth();
+            this.alignRowHeights();
+        }, 100);
     }
     
     createItemCard(data, cardIndex) {
@@ -196,9 +204,7 @@ class Page4Manager {
         title.className = 'card-title';
         title.textContent = data.title || 'ITEM';
         
-        const description = document.createElement('div');
-        description.className = 'card-description';
-        description.textContent = data.description || '';
+        const description = this.createDescriptionElement(data.description || '');
         
         rightDiv.appendChild(title);
         rightDiv.appendChild(description);
@@ -221,7 +227,18 @@ class Page4Manager {
         
         metaLines.forEach(line => {
             const p = document.createElement('p');
-            p.innerHTML = `<strong>${line.label}:</strong> ${line.value || '—'}`;
+            p.className = 'card-meta-row';
+
+            const label = document.createElement('strong');
+            label.className = 'card-meta-label';
+            label.textContent = line.label + ':';
+
+            const value = document.createElement('span');
+            value.className = 'card-meta-value';
+            value.textContent = line.value || '—';
+
+            p.appendChild(label);
+            p.appendChild(value);
             metaDiv.appendChild(p);
         });
         
@@ -618,19 +635,6 @@ class Page4Manager {
                 left: 15px;
                 right: 15px;
                 z-index: 2;
-                background: rgba(0, 0, 0, 0.1);
-                color: rgba(255, 255, 255, 0.88);
-                font-family: 'Inter', system-ui, sans-serif;
-                font-size: 20px;
-                font-weight: 400;
-                text-align: center;
-                padding: 12px 20px;
-                border-radius: 15px;
-                text-decoration: none;
-                backdrop-filter: blur(2px);
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                transition: transform 0.2s, background 0.2s, border-color 0.2s;
-                cursor: pointer;
             `;
             
             const platform = this.getPlatformFromUrl(data.contactCard.button.url);
@@ -731,48 +735,54 @@ class Page4Manager {
             return;
         }
             
+        // ===== СБРОС =====
         cards.forEach(card => {
             card.style.height = 'auto';
+            
             const bottomPart = card.querySelector('.card-bottom');
             if (bottomPart) bottomPart.style.height = 'auto';
+            
             const contactCard = card.querySelector('.card-contact');
-            if (contactCard) contactCard.style.height = '0';
+            if (contactCard) contactCard.style.height = 'auto';
+            
+            const metaPart = card.querySelector('.card-meta');
+            if (metaPart) metaPart.style.height = 'auto';
         });
-        
+
+        // ===== ЗАМЕР РЕАЛЬНОЙ ВЫСОТЫ КАЖДОЙ КАРТОЧКИ =====
+        // После сброса карточка имеет свою натуральную высоту (по контенту).
+        // Запоминаем её — это будет «минимальная» высота карточки.
+        const naturalHeights = new Map();
+        cards.forEach(card => {
+            naturalHeights.set(card, card.offsetHeight);
+        });
+
+        // ===== ВЫРАВНИВАНИЕ ПО СТРОКАМ =====
         for (let i = 0; i < cards.length; i += 2) {
             const rowCards = [cards[i]];
             if (i + 1 < cards.length) rowCards.push(cards[i + 1]);
-            
-            let maxTopHeight = 0;
-            let maxMetaHeight = 0;
-            
+
+            // Максимальная натуральная высота в строке
+            let maxNaturalHeight = 0;
             rowCards.forEach(card => {
-                const topPart = card.querySelector('.card-top');
-                const metaPart = card.querySelector('.card-meta');
-                
-                if (topPart) {
-                    const topHeight = topPart.offsetHeight;
-                    if (topHeight > maxTopHeight) maxTopHeight = topHeight;
-                }
-                
-                if (metaPart) {
-                    const metaHeight = metaPart.offsetHeight;
-                    if (metaHeight > maxMetaHeight) maxMetaHeight = metaHeight;
-                }
+                const h = naturalHeights.get(card) || 0;
+                if (h > maxNaturalHeight) maxNaturalHeight = h;
             });
-            
+
+            // Ставим всем карточкам строки одинаковую высоту = maxNaturalHeight
             rowCards.forEach(card => {
-                card.style.height = (maxTopHeight + maxMetaHeight + 30) + 'px';
-                
-                const bottomPart = card.querySelector('.card-bottom');
-                if (bottomPart) {
-                    bottomPart.style.height = maxMetaHeight + 'px';
-                }
-                
+                card.style.height = maxNaturalHeight + 'px';
+            });
+
+            // ===== ВЫРАВНИВАНИЕ card-contact ПО .card-meta =====
+            // card-contact должен быть высотой своей .card-meta (или maxMetaHeight — на выбор)
+            rowCards.forEach(card => {
+                const metaPart = card.querySelector('.card-meta');
                 const contactCard = card.querySelector('.card-contact');
-                if (contactCard) {
-                    contactCard.style.height = maxMetaHeight + 'px';
-                }
+                if (!metaPart || !contactCard) return;
+
+                const metaHeight = metaPart.offsetHeight;
+                contactCard.style.height = metaHeight + 'px';
             });
         }
     }
@@ -809,8 +819,99 @@ class Page4Manager {
             container.appendChild(img);
         }
     }
+
+    createDescriptionElement(text) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'card-description';
+
+        if (!text) return wrapper;
+
+        const normalized = text.replace(/\r\n/g, '\n');
+
+        const firstLineBreak = normalized.indexOf('\n');
+        const firstParagraph = firstLineBreak === -1
+            ? normalized
+            : normalized.slice(0, firstLineBreak);
+        const restAfterBreak = firstLineBreak === -1
+            ? ''
+            : normalized.slice(firstLineBreak);
+
+        const words = firstParagraph.trim().split(/\s+/);
+        const firstWords = words.slice(0, 4).join(' ');
+        const remainingFirstParagraph = words.slice(4).join(' ');
+
+        const firstLine = document.createElement('div');
+        firstLine.className = 'card-description-first-line';
+        firstLine.textContent = firstWords;
+        firstLine.dataset.fullFirstWords = firstWords;
+        wrapper.appendChild(firstLine);
+
+        const rest = remainingFirstParagraph + restAfterBreak;
+        if (rest && rest.trim().length > 0) {
+            const restBlock = document.createElement('div');
+            restBlock.className = 'card-description-rest';
+
+            // Разбиваем по \n\n (или более) на абзацы
+            const paragraphs = rest
+                .replace(/^\n+/, '')
+                .split(/\n{2,}/)
+                .map(p => p.trim())
+                .filter(Boolean);
+
+            paragraphs.forEach(paragraphText => {
+                const p = document.createElement('p');
+                p.className = 'card-description-paragraph';
+                p.textContent = paragraphText;
+                restBlock.appendChild(p);
+            });
+
+            wrapper.appendChild(restBlock);
+        }
+
+        return wrapper;
+    }
+
+    syncFirstLineWidth() {
+        document.querySelectorAll('.item-card').forEach(card => {
+            const title = card.querySelector('.card-title');
+            const firstLine = card.querySelector('.card-description-first-line');
+            if (!title || !firstLine) return;
+
+            // Ширина заголовка (inline-block → ширина = ширина текста)
+            const titleWidth = title.getBoundingClientRect().width;
+
+            // Если page4 не активна — getBoundingClientRect вернёт 0, выходим
+            if (titleWidth <= 0) return;
+
+            // Блок 1-й строки = ширина заголовка, текст внутри справа
+            firstLine.style.width = titleWidth + 'px';
+
+            // Подбор количества слов (не больше 4), чтобы влезли в width
+            const fullText = firstLine.dataset.fullFirstWords || firstLine.textContent;
+            firstLine.dataset.fullFirstWords = fullText;
+            const words = fullText.split(/\s+/).filter(Boolean);
+
+            firstLine.style.whiteSpace = 'nowrap';
+            for (let n = words.length; n >= 1; n--) {
+                firstLine.textContent = words.slice(0, n).join(' ');
+                if (firstLine.scrollWidth <= titleWidth + 0.5) {
+                    return;
+                }
+            }
+            firstLine.textContent = words[0];
+        });
+    }
     
     onResize() {
+        const container = this.container?.querySelector('.page4-container');
+        const scrollTop = container ? container.scrollTop : 0;
+
+        this.syncFirstLineWidth();
+        void this.container.offsetHeight;
         this.alignRowHeights();
+
+        if (container) {
+            container.scrollTop = scrollTop;
+        }
     }
 }

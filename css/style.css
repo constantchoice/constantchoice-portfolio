@@ -17,6 +17,15 @@ html, body {
     min-height: -webkit-fill-available;
 }
 
+/* ===== Custom Font: constantchoice_RARE ===== */
+@font-face {
+    font-family: 'constantchoice_RARE';
+    src: url('../fonts/constantchoice_RARE.woff2') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* Для контента, который должен занимать всю высоту */
 .full-height {
     height: 100vh;

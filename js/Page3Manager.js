@@ -107,7 +107,7 @@ class Page3Manager {
         const containerHeight = this.container.clientHeight;
         
         titles.forEach(title => {
-            title.style.fontSize = this.sizes.titleFont + 'px';
+            // title.style.fontSize = this.sizes.titleFont + 'px';
             title.style.marginBottom = this.sizes.gap + 'px';
         });
         

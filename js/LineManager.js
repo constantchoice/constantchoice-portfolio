@@ -1001,6 +1001,13 @@ animateLineTransition(line, fromCorner, level) {
                 page4ContainerAfter.style.overflow = this.originalPage4Overflow || '';
             }
 
+            // ===== СИНХРОНИЗАЦИЯ ШИРИНЫ ПЕРВОЙ СТРОКИ ОПИСАНИЯ НА PAGE4 =====
+            if (targetPageElement && targetPageElement.id === 'page4' && window.page4Manager) {
+                setTimeout(() => {
+                    window.page4Manager.syncFirstLineWidth();
+                }, 50);
+            }
+
             this.isAnimating = false;
         }
     };

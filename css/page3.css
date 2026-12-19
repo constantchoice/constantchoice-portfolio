@@ -40,7 +40,6 @@
 
 .block-title {
     font-family: 'Inter', system-ui, sans-serif;
-    font-size: 24px;
     font-weight: 400;
     color: #999999;
     text-align: center;
@@ -723,13 +722,19 @@ body.dark-theme .bottom-block:hover::before {
 }
 
 /* ===== АДАПТИВНОСТЬ ===== */
-@media (max-width: 1920px) {
+@media (min-width: 2000px) and (max-width: 3000px) {
+    .block-title {
+        font-size: 18pt;
+    }
+}
+
+@media (max-width: 2000px) {
     .page3-container {
         padding: 0 60px;
     }
     
     .block-title {
-        font-size: 20px;
+        font-size: 18pt;
     }
 }
 
@@ -739,7 +744,7 @@ body.dark-theme .bottom-block:hover::before {
     }
     
     .block-title {
-        font-size: 18px;
+        font-size: 18pt;
         margin-bottom: 10px;
     }
 }
@@ -750,7 +755,7 @@ body.dark-theme .bottom-block:hover::before {
     }
     
     .block-title {
-        font-size: 16px;
+        font-size: 48pt;
         margin-bottom: 8px;
     }
     

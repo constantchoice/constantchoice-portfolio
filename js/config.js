@@ -280,22 +280,24 @@ const CONFIG = {
             {
                 image: 'images/page4/item1/main.webp',
                 alt: 'Surreal pink-and-violet portrait of a distorted figure behind crumpled translucent plastic',
-                title: 'SOON ITEM 1',
-                description: 'There might be a description of your work, including all the important and interesting research that went into it',
+                title: 'MY QUEENS',
+                description: 'A series of graphic experiments that take an ordinary doll and push it far beyond its original form. What starts as a simple figure becomes a study in distortion, texture, and composition — a transformation from toy to artifact\n\n'+
+                             'Every piece is a chance to test a new approach and push the visual language further\n\n'+
+                             'The doll is only the starting point — the real subject is how far a form can be pushed before it stops being recognizable',
                 meta: [
-                    { label: 'size    ', value: 'its size is, for example, M' },
-                    { label: 'format  ', value: 'the format of your product' },
-                    { label: 'author  ', value: '????' },
-                    { label: 'article ', value: 'ART-????' }
+                    { label: 'type       ', value: 'Graphic Experiments' },
+                    { label: 'tech stack ', value: 'Blender • Photoshop • Illustrator • Houdini' },
+                    { label: 'timeline   ', value: 'Ongoing' },
+                    { label: 'status     ', value: 'Ongoing' }
                 ],
                 contactCard: {
                     image: 'images/page4/item1/contact-bg.webp',  // 500x500
                     alt: '',
-                    imageUrl: 'https://www.behance.net/constantchoice',
+                    imageUrl: 'https://www.instagram.com/constantchoice/',
                     linkLabel: "Open constantchoice's Behance profile",
                     button: {
-                        text: 'CONTACT',
-                        url: 'https://www.behance.net/constantchoice',
+                        text: 'OPEN PROJECT',
+                        url: 'https://www.instagram.com/constantchoice/',
                         color: '#ffffff',      // BUTTON
                         textColor: '#999999'    // TEXT
                     }
@@ -303,21 +305,25 @@ const CONFIG = {
             },
             {
                 image: 'images/page4/item2/main.webp',
-                alt: 'Gothic fashion doll with long dark hair and a black outfit, posed against a backdrop crossed with pins and threads',
-                title: 'SOON ITEM 2',
-                description: 'What do you want to show here?',
+                alt: 'constantchoice RARE — an experimental neo-tribal ornamental display typeface',
+                title: 'RARE Typeface',
+                description: 'Constantchoice RARE is an experimental neo-tribal ornamental display typeface developed from the original letterforms of the portfolio. It combines the structure of high-contrast serif typography with custom-drawn, sharp and intricate ornamental forms, transforming familiar letterforms into expressive visual compositions\n\n' + 
+                             'Inspired by the raw aesthetics of neo-tribal design, underground visual culture and experimental typography\n\n' +
+                             'Typeface is planned as a free download. Follow the profile for release announcements and be among the first to get it',
                 meta: [
-                    { label: 'size    ', value: '????' },
-                    { label: 'format  ', value: '????' },
-                    { label: 'author  ', value: 'Maybe you?' }
+                    { label: 'type    ', value: 'Neo-Tribal Display Typeface' },
+                    { label: 'style   ', value: 'Ornamental / Experimental' },
+                    { label: 'format  ', value: 'OTF / TTF / WOFF2' },
+                    { label: 'license ', value: 'Free' },
+                    { label: 'status  ', value: 'Soon' }
                 ],
                 contactCard: {
                     image: 'images/page4/item2/contact-bg.webp',  // 500x500
                     alt: '',
                     imageUrl: 'https://www.behance.net/constantchoice',
-                    linkLabel: "Open constantchoice's Behance profile",
+                    linkLabel: "Open constantchoice's Instagram profile",
                     button: {
-                        text: 'CONTACT',
+                        text: 'FOLLOW FOR RELEASE',
                         url: 'https://www.instagram.com/constantchoice/',
                         color: '#ffffff',      // BUTTON
                         textColor: '#999999'    // TEXT
@@ -326,42 +332,41 @@ const CONFIG = {
             },
             {
                 image: 'images/page4/item3/main.webp',
-                alt: 'Stylized fashion doll with long dark hair and a black outfit, shown against a backdrop of sketches and colorful marks',
-                title: 'SOON ITEM 3',
-                description: 'WHY',
+                alt: 'Collection of album covers created for SignalLock — a series of abstract and surreal compositions in different palettes and styles',
+                title: 'SIGNAL LOCK',
+                description: 'A series of album covers created for SignalLock — a collection of visual experiments that move across genres, moods and techniques. Each cover is a separate world: warm pastel surrealism, cold minimal abstraction, dystopian night scenes, ghostly photography, and digital distortion\n\n' +
+                             'From dreamy pastels to black-and-white contrast, from abstract minimalism to neon-lit dystopia — this is a showcase of skills across genres and a record of working with artists from different countries',
                 meta: [
-                    { label: 'size    ', value: '????' },
-                    { label: 'format  ', value: 'HMM' },
-                    { label: 'author  ', value: 'WHO' },
-                    { label: 'article ', value: 'WHAT' },
-                    { label: 'year    ', value: 'WHEN' }
+                    { label: 'type       ', value: 'Album Covers / Graphic Design' },
+                    { label: 'works      ', value: '7 covers' },
+                    { label: 'tech stack ', value: 'Photoshop' },
+                    { label: 'timeline   ', value: 'Ongoing' },
+                    { label: 'status     ', value: 'Completed' }
                 ],
                 contactCard: {
                     image: 'images/page4/item3/contact-bg.webp',  // 500x500
                     alt: '',
                     imageUrl: 'https://www.behance.net/constantchoice',
-                    linkLabel: "Open constantchoice's Behance profile",
+                    linkLabel: "Open SignalLock's Bandcamp profile",
                     button: {
-                        text: 'CONTACT',
-                        url: 'https://dribbble.com/constantchoice',
+                        text: 'OPEN ARTIST',
+                        url: 'https://signallock.bandcamp.com/',
                         color: '#ffffff',      // BUTTON
                         textColor: '#999999'    // TEXT
                     }
                 }
             },
             {
-                image: 'images/page4/item4/main.webm',
+                image: 'images/page4/item4/main.webp',
                 title: 'DUBSTEP SCRIPT',
                 description: 'Automatic spark generation from bright flashes in After Effects. Real-time video analysis detects light impulses and creates animated null objects with particles synchronized to the light source movement\n\n' +
-                    'OpenCV-powered tracking ensures high accuracy. Flexible threshold system (threshold, area, lifetime) gives full control over results. Python backend enables JSON data export for post-processing\n\n' +
-                    'Perfect for VFX, music videos, and dynamic motion graphics',
+                    'OpenCV-powered tracking ensures high accuracy. Flexible threshold system (threshold, area, lifetime) gives full control over results. Python backend enables JSON data export for post-processing\n\n',
                 meta: [
-                    { label: 'works with', value: 'After Effects 2020+ (Windows)' },
-                    { label: 'UI language', value: 'English / Russian' },
-                    { label: 'tech stack', value: 'ExtendScript (JSX) + Python 3 + OpenCV' },
-                    { label: 'includes', value: 'Source code • Documentation' },
-                    { label: 'version', value: 'v1.102.25' },
-                    { label: 'author', value: 'constantchoice' }
+                    { label: 'works with  ', value: 'After Effects 2020+ (Windows)' },
+                    { label: 'UI language ', value: 'English / Russian' },
+                    { label: 'tech stack  ', value: 'ExtendScript (JSX) + Python 3 + OpenCV' },
+                    { label: 'includes    ', value: 'Source code • Documentation' },
+                    { label: 'version     ', value: 'v1.102.25' }
                 ],
                 contactCard: {
                     image: 'images/page4/item4/contact-bg.webp',
@@ -384,11 +389,10 @@ const CONFIG = {
                     'Focused on monumental forms, stark geometry, and the dramaturgy of light. The camera reveals the scale of the structures through slow, weighty flyovers and abrupt shifts in perspective\n\n' +
                     'Full production cycle: from static compositing to final render and post-processing',
                 meta: [
-                    { label: 'type', value: '3D Cinematic / Brutalism' },
-                    { label: 'status', value: 'Post-Production (2 weeks)' },
-                    { label: 'tech stack', value: 'Blender • After Effects • Photoshop • Illustrator • DaVinci Resolve • Audition' },
-                    { label: 'timeline', value: '2 months' },
-                    { label: 'author', value: 'constantchoice' }
+                    { label: 'type       ', value: '3D Cinematic / Brutalism' },
+                    { label: 'tech stack ', value: 'Blender • After Effects • Photoshop • Illustrator • DaVinci Resolve • Audition' },
+                    { label: 'timeline   ', value: '2 months' },
+                    { label: 'status     ', value: 'Post-Production (2 weeks)' }
                 ],
                 contactCard: {
                     image: 'images/page4/item5/contact-bg.webp',
@@ -408,14 +412,13 @@ const CONFIG = {
                 alt: 'Stylized city street scene with a lone figure walking along a cobbled street beneath bright blue and magenta light',
                 title: 'ZAKHAR',
                 description: 'A fashion series created using 3D scanning technology. The subject was digitized through photogrammetry — a sequence of multi-angle shots processed in COLMAP and Houdini via Gaussian Splatting\n\n' +
-                    'The final renders are stylized as a fashion editorial — with emphasis on character, light, and volume. The result is a fusion of digital craftsmanship and human presence, where the scanned individual becomes both subject and artifact\n\n' +
+                    'The final renders are stylized as a fashion editorial — with emphasis on character, light, and volume\n\n' +
                     'A case study in how photogrammetry can be applied to fashion, digital art, and commercial content production',
                 meta: [
-                    { label: 'type', value: '3D Fashion / Photogrammetry' },
-                    { label: 'status', value: 'Completed' },
-                    { label: 'tech stack', value: 'COLMAP • Houdini • Gaussian Splatting • Photoshop • Capture One' },
-                    { label: 'timeline', value: '1 day' },
-                    { label: 'author', value: 'constantchoice' }
+                    { label: 'type       ', value: '3D Fashion / Photogrammetry' },
+                    { label: 'tech stack ', value: 'COLMAP • Houdini • Gaussian Splatting • Photoshop • Capture One' },
+                    { label: 'timeline   ', value: '1 day' },
+                    { label: 'status     ', value: 'Completed' }
                 ],
                 contactCard: {
                     image: 'images/page4/item6/contact-bg.webp',
@@ -433,16 +436,15 @@ const CONFIG = {
             {
                 image: 'images/page4/item7/main.webp',
                 alt: 'Typography specimen with oversized black serif letterforms and the words "LOSHCHILIN\'S FIRM" in white on a pale yellow background',
-                title: '10 LETTERS, 150 HOURS',
+                title: '10L, 150H',
                 description: 'A complete typographic system built from scratch. Ten characters, each constructed individually — without a single pre-existing matrix\n\n' +
                     'Classical proportions serve only as a starting point: the final geometry is unique — stroke contrast is amplified, terminal cuts are refined, and optical spacing is calibrated with precision\n\n' +
                     'This is not a modified typeface. It is an original type family, designed to carry a brand\'s identity without borrowing from anyone else',
                 meta: [
-                    { label: 'type', value: 'Typography / Type Design' },
-                    { label: 'status', value: 'Completed' },
-                    { label: 'tech stack', value: 'Illustrator • Photoshop' },
-                    { label: 'timeline', value: '3 weeks' },
-                    { label: 'author', value: 'constantchoice' }
+                    { label: 'type       ', value: 'Typography / Type Design' },
+                    { label: 'tech stack ', value: 'Illustrator • Photoshop' },
+                    { label: 'timeline   ', value: '3 weeks' },
+                    { label: 'status     ', value: 'Completed' }
                 ],
                 contactCard: {
                     image: 'images/page4/item7/contact-bg.webp',
@@ -462,14 +464,14 @@ const CONFIG = {
                 alt: 'Overexposed pink-toned close-up of a tattooed arm and hand, with green ornamental linework against a vivid textured backdrop',
                 title: 'PINK BLOOD',
                 description: 'A raw, candid editorial capturing the authentic energy of a home tattoo session. Rejecting posed studio portraits, this series embraces a documentary snapshot aesthetic with intentional out-of-focus frames\n\n' +
-                    'The visual language is built on an overexposed film look and cross-processed colors: blown-out highlights, vibrant pink undertones on the skin, and unnatural green shadows. Set against a striking candy-pink background, these gritty archive-style shots create a perfect, stylish contrast for the Halloween season\n\n' +
+                    'The visual language is built on an overexposed film look and cross-processed colors: blown-out highlights, vibrant pink undertones on the skin, and unnatural green shadows\n\n' +
                     'This is not a staged shoot. It is pure action, lifestyle, and the raw, unfiltered vibe of real life',
                 meta: [
-                    { label: 'type', value: 'Photography / Editorial' },
-                    { label: 'style', value: 'Candid • Overexposed Film • Cross-Process' },
-                    { label: 'tech stack', value: 'Capture One • Photoshop' },
-                    { label: 'status', value: 'Completed' },
-                    { label: 'author', value: 'constantchoice' }
+                    { label: 'type       ', value: 'Photography / Editorial' },
+                    { label: 'style      ', value: 'Candid • Overexposed Film • Cross-Process' },
+                    { label: 'tech stack ', value: 'Capture One • Photoshop' },
+                    { label: 'timeline   ', value: '3 days' },
+                    { label: 'status     ', value: 'Completed' }
                 ],
                 contactCard: {
                     image: 'images/page4/item8/contact-bg.webp',
@@ -489,14 +491,14 @@ const CONFIG = {
                 alt: 'Monochrome editorial portrait of a person with dark paint across the face and chest and an intricate upper-arm tattoo',
                 title: 'SILVER ARCHIVE',
                 description: 'A monochrome editorial focused on the raw energy of a home tattoo session, elevated by meticulous retouching. The post-processing plays a key role: soft-contrast silver-toned B&W, smooth tone curves, lifted shadows, and fine film grain to achieve an analog feel\n\n' +
-                    'Captured in a candid, documentary style with intentional out-of-focus frames, the images feel like forgotten snapshots from a 90s underground party. There is no staging here — only pure action, lifestyle, and the intimate reality of the moment\n\n' +
+                    'Captured in a candid, documentary style with intentional out-of-focus frames, the images feel like forgotten snapshots from a 90s underground party\n\n' +
                     'This project is a study in how careful retouching can transform a rough snapshot into a delicate, silver-toned piece of art',
                 meta: [
-                    { label: 'type', value: 'Photography / Retouching' },
-                    { label: 'style', value: 'Soft-Contrast B&W • Silver Tone' },
-                    { label: 'tech stack', value: 'Capture One • Photoshop' },
-                    { label: 'status', value: 'Completed' },
-                    { label: 'author', value: 'constantchoice' }
+                    { label: 'type       ', value: 'Photography / Retouching' },
+                    { label: 'style      ', value: 'Soft-Contrast B&W • Silver Tone' },
+                    { label: 'tech stack ', value: 'Capture One • Photoshop' },
+                    { label: 'timeline   ', value: '10 days' },
+                    { label: 'status     ', value: 'Completed' }
                 ],
                 contactCard: {
                     image: 'images/page4/item9/contact-bg.webp',
