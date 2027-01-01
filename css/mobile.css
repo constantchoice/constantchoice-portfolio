@@ -1,0 +1,463 @@
+/* ============================================================================
+   ConstantChoice — mobile shell
+   Loaded after the original page CSS. All rules are scoped to .mobile-mode.
+   ============================================================================ */
+
+html {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+body.mobile-mode {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  background: #fff;
+}
+
+body.mobile-mode.dark-theme {
+  background: #2c2c2c;
+}
+
+/* The old desktop frame/navigation remains in the DOM for desktop. */
+body.mobile-mode .corner,
+body.mobile-mode .white-frame,
+body.mobile-mode #whiteFrame,
+body.mobile-mode #white-mask,
+body.mobile-mode .white-mask,
+body.mobile-mode .activation-zone,
+body.mobile-mode .frame-click-zone,
+body.mobile-mode .controls,
+body.mobile-mode .resolution-info {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+body.mobile-mode .pages-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  z-index: 1;
+  touch-action: pan-y;
+  overscroll-behavior: none;
+  background: transparent !important;
+}
+
+/* One viewport-sized window; the content track inside it is four viewports wide. */
+body.mobile-mode .mobile-world {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100%;
+  overflow: hidden;
+  z-index: 2;
+  touch-action: pan-y;
+  background: transparent;
+}
+
+body.mobile-mode .mobile-content-track {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: stretch;
+  width: 400vw;
+  height: 100%;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  touch-action: pan-y;
+}
+
+body.mobile-mode .page {
+  position: relative !important;
+  inset: auto !important;
+  display: block;
+  flex: 0 0 100vw;
+  width: 100vw !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  background: transparent !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: auto !important;
+  contain: layout paint style;
+}
+
+body.mobile-mode .page::-webkit-scrollbar {
+  display: none;
+}
+
+body.mobile-mode .page.active {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Safe-area padding belongs to the page content, not the moving shell. */
+body.mobile-mode #page1 .page-content {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: 100%;
+  height: 100%;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+body.mobile-mode #page1 .signature-container {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  width: min(86vw, 680px);
+  max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 32px);
+  height: auto;
+  margin: 0 auto;
+}
+
+body.mobile-mode #page1 .signature-container svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Gallery keeps its own touch surface; page-swipe recognition ignores it. */
+body.mobile-mode #page2 {
+  overflow: hidden !important;
+  touch-action: pan-y;
+}
+
+body.mobile-mode #page2 .page-content {
+  pointer-events: none;
+}
+
+body.mobile-mode #page2 .gallery-container {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  touch-action: none;
+}
+
+body.mobile-mode #page2 .cesium-viewer,
+body.mobile-mode #page2 .cesium-widget,
+body.mobile-mode #page2 .cesium-widget canvas {
+  touch-action: none;
+}
+
+body.mobile-mode .globe-marker {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
+/* About: keep the current content manager's layout, but remove hover-only hiding. */
+body.mobile-mode #page3 {
+  overflow-y: auto !important;
+}
+
+body.mobile-mode #page3 .page3-container {
+  width: 100% !important;
+  min-height: 100% !important;
+  height: auto !important;
+  padding: calc(var(--safe-top) + 24px) max(20px, var(--safe-right)) calc(var(--safe-bottom) + 28px) max(20px, var(--safe-left)) !important;
+  box-sizing: border-box;
+}
+
+body.mobile-mode #page3 .middle-block *,
+body.mobile-mode #page3 .bottom-block * {
+  opacity: 1 !important;
+}
+
+body.mobile-mode #page3 .middle-block::before,
+body.mobile-mode #page3 .bottom-block::before {
+  display: none !important;
+  pointer-events: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.mobile-mode #page3 .middle-block .skill-icon,
+body.mobile-mode #page3 .bottom-block .link-center,
+body.mobile-mode #page3 .bottom-block .link-left,
+body.mobile-mode #page3 .bottom-block .link-right,
+body.mobile-mode #page3 .bottom-block .small-link {
+  pointer-events: auto !important;
+}
+
+body.mobile-mode #page3 .block-title {
+  font-size: clamp(18px, 5vw, 28px);
+  line-height: 1.1;
+  margin-bottom: 10px;
+}
+
+/* Shop: the page is the only vertical scroller; its inner container is content. */
+body.mobile-mode #page4 {
+  overflow-y: auto !important;
+}
+
+body.mobile-mode #page4 .page4-container {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100% !important;
+  overflow: visible !important;
+  padding: calc(var(--safe-top) + 58px) max(16px, var(--safe-right)) calc(var(--safe-bottom) + 36px) max(16px, var(--safe-left)) !important;
+  box-sizing: border-box;
+}
+
+body.mobile-mode #page4 .items-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 24px;
+}
+
+body.mobile-mode #page4 .item-card {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 18px;
+}
+
+body.mobile-mode #page4 .card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+body.mobile-mode #page4 .card-image-container,
+body.mobile-mode #page4 .card-text-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+body.mobile-mode #page4 .card-title {
+  max-width: 100%;
+  white-space: normal;
+  font-size: clamp(20px, 5.2vw, 28px);
+  line-height: 1.08;
+  margin: 0 0 8px;
+}
+
+body.mobile-mode #page4 .card-description {
+  width: 100%;
+  margin: 0;
+  font-size: clamp(14px, 3.8vw, 16px);
+  line-height: 1.55;
+}
+
+body.mobile-mode #page4 .card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+body.mobile-mode #page4 .card-meta {
+  flex: 1 1 52%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.mobile-mode #page4 .card-meta strong {
+  min-width: 58px;
+}
+
+body.mobile-mode #page4 .card-contact {
+  flex: 1 1 38%;
+  max-width: none;
+  min-width: 112px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+body.mobile-mode #page4 .contact-button {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  min-height: 0;
+  display: block;
+  padding: 9px 10px;
+  font-size: 13px;
+}
+
+body.mobile-mode #page4 .bottom-banner {
+  width: 100%;
+  margin: 22px 0 0;
+  padding: 0;
+}
+
+body.mobile-mode #page4 .banner-image {
+  width: 100%;
+  height: auto;
+}
+
+/* One shared theme plane, translated in lockstep with the content track. */
+body.mobile-mode .mobile-theme-track {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 400vw;
+  height: 100%;
+  overflow: visible;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+body.mobile-mode .mobile-theme-base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  pointer-events: none;
+}
+
+body.mobile-mode .mobile-theme-reveal-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  display: none;
+  pointer-events: none;
+}
+
+body.mobile-mode .mobile-theme-reveal-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+body.mobile-mode .mobile-theme-reveal-path {
+  fill: #2c2c2c;
+  stroke: none;
+}
+
+/* The visible notch is above content; only its transparent hit target receives input. */
+body.mobile-mode .mobile-notch-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+body.mobile-mode .mobile-notch-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+body.mobile-mode .mobile-notch-shape {
+  fill: #2c2c2c;
+  stroke: none;
+  pointer-events: none;
+}
+
+body.mobile-mode .mobile-notch-hitarea {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  opacity: 1;
+  z-index: 51;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+
+body.mobile-mode .mobile-notch-hitarea:active {
+  cursor: grabbing;
+}
+
+body.mobile-mode .mobile-notch-hitarea:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+body.mobile-mode.dark-theme .mobile-theme-base {
+  background: #2c2c2c;
+}
+
+/* No transition while dragging. All movement is driven by the actual pointer. */
+body.mobile-mode .mobile-content-track,
+body.mobile-mode .mobile-theme-track,
+body.mobile-mode .mobile-theme-reveal-path,
+body.mobile-mode .mobile-notch-shape {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.mobile-mode .mobile-content-track,
+  body.mobile-mode .mobile-theme-track {
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 380px) {
+  body.mobile-mode #page4 .card-bottom {
+    flex-direction: column;
+  }
+  body.mobile-mode #page4 .card-contact {
+    flex-basis: auto;
+    width: 100%;
+    min-height: 150px;
+  }
+}
