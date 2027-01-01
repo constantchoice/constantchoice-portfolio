@@ -1,24 +1,18 @@
 // Точка входа в приложение
 window.addEventListener('load', () => {
-    // ===== constantchoice =====
+    // ===== Мобильный режим =====
+    if (window.deviceManager && window.deviceManager.isMobile()) {
+        window.mobileApp = new MobileApp();
+        return;
+    }
+
+    // ===== Десктоп =====
     initSignature();
-
-    // Создаем менеджер линий
     window.lineManager = new LineManager();
-    
-    // Создаем галерею для страницы 2
-    setTimeout(() => {
-        initGallery();
-    }, 50);
-    
-    setTimeout(() => {
-        initPage4(); // страница 4
-    }, 300);
 
-    // Создаем менеджер для страницы 3
-    setTimeout(() => {
-        initPage3();
-    }, 600);
+    setTimeout(() => { initGallery(); }, 50);
+    setTimeout(() => { initPage4(); }, 300);
+    setTimeout(() => { initPage3(); }, 600);
 });
 
 // ===== constantchoice =====
@@ -188,7 +182,6 @@ async function initSignature() {
 
     try {
         signature.start(signatureContainer, () => {
-            console.log('Signature animation complete');
         });
     } catch (error) {
         console.error('Signature initialization error:', error);
@@ -1750,9 +1743,4 @@ function initGallery() {
 
     // Сохраняем галерею в глобальную область для отладки
     window.projectGallery = gallery;
-
-    // Прогрев спрайтов
-    setTimeout(() => {
-        gallery.warmUpSpritesBatch();
-    }, 1000);
 }

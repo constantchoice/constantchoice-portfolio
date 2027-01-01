@@ -40,8 +40,6 @@ function createExactZone(container, corner, level, styles, isHorizontal, lineMan
         e.stopPropagation();
         if (lineManager.isAnimating) return;
         
-        console.log(`Запуск анимации: ${corner} level ${level}`);
-        
         const lineData = lineManager.linesState[corner]?.find(l => l.level === level);
         if (lineData) {
             const line = container.querySelector(`[data-line-id="${lineData.id}"]`);

@@ -1270,7 +1270,6 @@ class ProjectGallery {
         const model = entity.model;
         if (model && model.readyEvent) {
             model.readyEvent.addEventListener(() => {
-                console.log(`[3D] ✅ Модель загружена: ${path}`);
             });
         }
     }

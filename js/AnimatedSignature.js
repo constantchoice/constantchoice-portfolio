@@ -177,12 +177,6 @@ class AnimatedSignature {
                 throw new Error('Profile distances are not sorted');
             }
         }
-
-        console.log(
-            'Width Profile loaded:',
-            distances.length,
-            'points'
-        );
     }
 
 
@@ -1020,7 +1014,6 @@ async function initSignature() {
         signature.start(
             signatureContainer,
             () => {
-                console.log('Signature animation complete');
             }
         );
     } catch (error) {

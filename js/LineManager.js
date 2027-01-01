@@ -44,7 +44,6 @@ class LineManager {
             document.body.classList.remove('dark-theme');
             this.currentTheme = 'light';
         }
-        console.log(`Тема переключена на: ${this.currentTheme}`);
     }
 
     
@@ -373,8 +372,9 @@ updateWhiteFrame() {
     init() {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        console.log(`🔄 init() called: ${w} x ${h}`);
         /*
+        console.log(`🔄 init() called: ${w} x ${h}`);
+        
         document.getElementById('resolutionInfo').innerHTML =
             `<strong>📱 Resolution:</strong> ${w} x ${h}<br>`  +
             `<strong>⚙️ Толщина:</strong> ${this.LINE_THICKNESS}px<br>` +
@@ -426,8 +426,6 @@ updateWhiteFrame() {
             hoverTimer = setTimeout(() => {
                 if (this.isAnimating) return;
                 
-                console.log(`Запуск анимации по наведению: ${corner} level ${level}`);
-                
                 const lineDataForAnim = this.linesState[corner]?.find(l => l.level === level);
                 if (lineDataForAnim) {
                     const line = container.querySelector(`[data-line-id="${lineDataForAnim.id}"]`);
@@ -461,559 +459,554 @@ updateWhiteFrame() {
         return zone;
     }
 
-animateLineTransition(line, fromCorner, level) {
-    console.log(`Анимация: ${fromCorner} level ${level}`);
-    line.setAttribute('stroke', '#999');
-    line.setAttribute('stroke-width', this.LINE_THICKNESS);
-    this.isAnimating = true;
+    animateLineTransition(line, fromCorner, level) {
+        line.setAttribute('stroke', '#999');
+        line.setAttribute('stroke-width', this.LINE_THICKNESS);
+        this.isAnimating = true;
 
-    // ===== БЛОКИРУЕМ ПРОКРУТКУ =====
-    // Сохраняем текущее состояние overflow для body
-    this.originalBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    
-    // Также блокируем прокрутку для всех прокручиваемых контейнеров на странице 4
-    const page4Container = document.querySelector('.page4-container');
-    if (page4Container) {
-        this.originalPage4Overflow = page4Container.style.overflow;
-        page4Container.style.overflow = 'hidden';
-    }
-
-    const oppositeCorners = {
-        'tl': 'br',
-        'tr': 'bl',
-        'br': 'tl',
-        'bl': 'tr'
-    };
-    const toCorner = oppositeCorners[fromCorner];
-
-    const lineData = this.linesState[fromCorner].find(l => l.level === level);
-    if (!lineData) {
-        this.isAnimating = false;
-        return;
-    }
-
-    const lineId = lineData.id;
-    const fromContainer = this.containers[fromCorner];
-    const toContainer = this.containers[toCorner];
-    const svg = line.closest('svg');
-
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-
-    const currentPage = this.getCurrentPageFromState();
-    
-    let targetPage;
-    const tlCount = this.linesState.tl.length;
-    const brCount = this.linesState.br.length;
-    
-    const isThemeSwitch = (fromCorner === 'tr' || fromCorner === 'bl');
-    
-    if (fromCorner === 'tl') {
-        if (tlCount - 1 === 1 && brCount + 1 === 2) targetPage = 1;
-        else if (tlCount - 1 === 2 && brCount + 1 === 1) targetPage = 2;
-        else if (tlCount - 1 === 3 && brCount + 1 === 0) targetPage = 3;
-        else if (tlCount - 1 === 0 && brCount + 1 === 3) targetPage = 4;
-    } else if (fromCorner === 'br') {
-        if (tlCount + 1 === 1 && brCount - 1 === 2) targetPage = 1;
-        else if (tlCount + 1 === 2 && brCount - 1 === 1) targetPage = 2;
-        else if (tlCount + 1 === 3 && brCount - 1 === 0) targetPage = 3;
-        else if (tlCount + 1 === 0 && brCount - 1 === 3) targetPage = 4;
-    } else if (fromCorner === 'tr' || fromCorner === 'bl') {
-        targetPage = currentPage;
-    }
-    
-    console.log(`Переход: ${currentPage} -> ${targetPage}`);
-
-    const currentPageElement = document.getElementById(`page${currentPage}`);
-    const targetPageElement = document.getElementById(`page${targetPage}`);
-
-    // Временная страница для смены темы
-    let tempPageElement = null;
-    
-    if (isThemeSwitch && targetPageElement) {
-        tempPageElement = targetPageElement.cloneNode(true);
-        tempPageElement.id = 'temp-theme-page';
-
-        if (this.currentTheme === 'light') {
-            tempPageElement.classList.add('dark-theme-content');
-        } else {
-            tempPageElement.classList.add('light-theme-content');
+        // ===== БЛОКИРУЕМ ПРОКРУТКУ =====
+        // Сохраняем текущее состояние overflow для body
+        this.originalBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        
+        // Также блокируем прокрутку для всех прокручиваемых контейнеров на странице 4
+        const page4Container = document.querySelector('.page4-container');
+        if (page4Container) {
+            this.originalPage4Overflow = page4Container.style.overflow;
+            page4Container.style.overflow = 'hidden';
         }
 
-        // ===== НАХОДИМ ПРОКРУЧИВАЕМЫЙ КОНТЕЙНЕР =====
-        let scrollableContainer = null;
-        let scrollTop = 0;
+        const oppositeCorners = {
+            'tl': 'br',
+            'tr': 'bl',
+            'br': 'tl',
+            'bl': 'tr'
+        };
+        const toCorner = oppositeCorners[fromCorner];
 
-        if (targetPageElement.id === 'page4') {
-            scrollableContainer = targetPageElement.querySelector('.page4-container');
-            if (scrollableContainer) {
-                scrollTop = scrollableContainer.scrollTop;
-                console.log('Найден page4-container, scrollTop:', scrollTop);
-            }
-        } else {
-            const possibleContainers = targetPageElement.querySelectorAll('[style*="overflow-y"]');
-            for (let container of possibleContainers) {
-                if (container.scrollHeight > container.clientHeight) {
-                    scrollableContainer = container;
-                    scrollTop = container.scrollTop;
-                    break;
-                }
-            }
+        const lineData = this.linesState[fromCorner].find(l => l.level === level);
+        if (!lineData) {
+            this.isAnimating = false;
+            return;
         }
 
-        tempPageElement.style.position = 'fixed';
-        tempPageElement.style.top = '0';
-        tempPageElement.style.left = '0';
-        tempPageElement.style.width = '100%';
-        tempPageElement.style.height = '100%';
-        tempPageElement.style.zIndex = '2';
-        tempPageElement.style.visibility = 'visible';
-        tempPageElement.style.pointerEvents = 'none';
+        const lineId = lineData.id;
+        const fromContainer = this.containers[fromCorner];
+        const toContainer = this.containers[toCorner];
+        const svg = line.closest('svg');
 
-        document.body.appendChild(tempPageElement);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
 
-        // ===== ВОССТАНАВЛИВАЕМ ПРОКРУТКУ =====
-        if (scrollableContainer) {
-            let clonedContainer = null;
+        const currentPage = this.getCurrentPageFromState();
+        
+        let targetPage;
+        const tlCount = this.linesState.tl.length;
+        const brCount = this.linesState.br.length;
+        
+        const isThemeSwitch = (fromCorner === 'tr' || fromCorner === 'bl');
+        
+        if (fromCorner === 'tl') {
+            if (tlCount - 1 === 1 && brCount + 1 === 2) targetPage = 1;
+            else if (tlCount - 1 === 2 && brCount + 1 === 1) targetPage = 2;
+            else if (tlCount - 1 === 3 && brCount + 1 === 0) targetPage = 3;
+            else if (tlCount - 1 === 0 && brCount + 1 === 3) targetPage = 4;
+        } else if (fromCorner === 'br') {
+            if (tlCount + 1 === 1 && brCount - 1 === 2) targetPage = 1;
+            else if (tlCount + 1 === 2 && brCount - 1 === 1) targetPage = 2;
+            else if (tlCount + 1 === 3 && brCount - 1 === 0) targetPage = 3;
+            else if (tlCount + 1 === 0 && brCount - 1 === 3) targetPage = 4;
+        } else if (fromCorner === 'tr' || fromCorner === 'bl') {
+            targetPage = currentPage;
+        }
+
+        const currentPageElement = document.getElementById(`page${currentPage}`);
+        const targetPageElement = document.getElementById(`page${targetPage}`);
+
+        // Временная страница для смены темы
+        let tempPageElement = null;
+        
+        if (isThemeSwitch && targetPageElement) {
+            tempPageElement = targetPageElement.cloneNode(true);
+            tempPageElement.id = 'temp-theme-page';
+
+            if (this.currentTheme === 'light') {
+                tempPageElement.classList.add('dark-theme-content');
+            } else {
+                tempPageElement.classList.add('light-theme-content');
+            }
+
+            // ===== НАХОДИМ ПРОКРУЧИВАЕМЫЙ КОНТЕЙНЕР =====
+            let scrollableContainer = null;
+            let scrollTop = 0;
 
             if (targetPageElement.id === 'page4') {
-                clonedContainer = tempPageElement.querySelector('.page4-container');
+                scrollableContainer = targetPageElement.querySelector('.page4-container');
+                if (scrollableContainer) {
+                    scrollTop = scrollableContainer.scrollTop;
+                }
             } else {
-                const containerClass = scrollableContainer.className;
-                clonedContainer = tempPageElement.querySelector('.' + containerClass.split(' ')[0]);
+                const possibleContainers = targetPageElement.querySelectorAll('[style*="overflow-y"]');
+                for (let container of possibleContainers) {
+                    if (container.scrollHeight > container.clientHeight) {
+                        scrollableContainer = container;
+                        scrollTop = container.scrollTop;
+                        break;
+                    }
+                }
             }
 
-            if (clonedContainer) {
-                clonedContainer.style.scrollBehavior = 'auto';
-                clonedContainer.scrollTop = scrollTop;
-                console.log('Восстановлен scrollTop:', scrollTop);
+            tempPageElement.style.position = 'fixed';
+            tempPageElement.style.top = '0';
+            tempPageElement.style.left = '0';
+            tempPageElement.style.width = '100%';
+            tempPageElement.style.height = '100%';
+            tempPageElement.style.zIndex = '2';
+            tempPageElement.style.visibility = 'visible';
+            tempPageElement.style.pointerEvents = 'none';
+
+            document.body.appendChild(tempPageElement);
+
+            // ===== ВОССТАНАВЛИВАЕМ ПРОКРУТКУ =====
+            if (scrollableContainer) {
+                let clonedContainer = null;
+
+                if (targetPageElement.id === 'page4') {
+                    clonedContainer = tempPageElement.querySelector('.page4-container');
+                } else {
+                    const containerClass = scrollableContainer.className;
+                    clonedContainer = tempPageElement.querySelector('.' + containerClass.split(' ')[0]);
+                }
+
+                if (clonedContainer) {
+                    clonedContainer.style.scrollBehavior = 'auto';
+                    clonedContainer.scrollTop = scrollTop;
+                }
+            }
+
+            const isProjectGalleryPage = targetPageElement.id === 'page2'
+                || targetPageElement.querySelector('.gallery-container') !== null;
+
+            const origCanvas = targetPageElement.querySelector('canvas');
+            const cloneCanvas = tempPageElement.querySelector('canvas');
+
+            if (!isProjectGalleryPage && origCanvas && cloneCanvas) {
+                cloneCanvas.width = origCanvas.width;
+                cloneCanvas.height = origCanvas.height;
+                const cloneCtx = cloneCanvas.getContext('2d');
+                if (cloneCtx) {
+                    cloneCtx.drawImage(origCanvas, 0, 0);
+                }
+                this._themeSyncOrigCanvas = origCanvas;
+                this._themeSyncCloneCanvas = cloneCanvas;
+            } else {
+                this._themeSyncOrigCanvas = null;
+                this._themeSyncCloneCanvas = null;
             }
         }
 
-        const isProjectGalleryPage = targetPageElement.id === 'page2'
-            || targetPageElement.querySelector('.gallery-container') !== null;
+        if (currentPageElement && currentPageElement !== targetPageElement) {
+            currentPageElement.style.zIndex = '3';
+        }
+        if (targetPageElement && targetPageElement !== currentPageElement && !isThemeSwitch) {
+            targetPageElement.style.zIndex = '2';
+        }
+        
+        if (isThemeSwitch && tempPageElement) {
+            currentPageElement.style.zIndex = '3';
+            tempPageElement.style.zIndex = '2';
+        }
 
-        const origCanvas = targetPageElement.querySelector('canvas');
-        const cloneCanvas = tempPageElement.querySelector('canvas');
-
-        if (!isProjectGalleryPage && origCanvas && cloneCanvas) {
-            cloneCanvas.width = origCanvas.width;
-            cloneCanvas.height = origCanvas.height;
-            const cloneCtx = cloneCanvas.getContext('2d');
-            if (cloneCtx) {
-                cloneCtx.drawImage(origCanvas, 0, 0);
+        document.querySelectorAll('.page').forEach(page => {
+            if (page.id !== `page${currentPage}`) {
+                page.classList.remove('active');
             }
-            this._themeSyncOrigCanvas = origCanvas;
-            this._themeSyncCloneCanvas = cloneCanvas;
+        });
+        if (targetPageElement && !isThemeSwitch) {
+            targetPageElement.classList.add('active');
+        }
+        
+        if (isThemeSwitch && tempPageElement) {
+            tempPageElement.classList.add('active');
+        }
+
+        // ===== СОЗДАЁМ МАСКУ =====
+        const maskSVG = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        maskSVG.setAttribute('width', '0');
+        maskSVG.setAttribute('height', '0');
+        maskSVG.style.position = 'absolute';
+
+        const mask = document.createElementNS('http://www.w3.org/2000/svg', 'mask');
+        mask.setAttribute('id', 'animation-mask');
+        mask.setAttribute('maskContentUnits', 'objectBoundingBox');
+        mask.setAttribute('x', '0');
+        mask.setAttribute('y', '0');
+        mask.setAttribute('width', '1');
+        mask.setAttribute('height', '1');
+
+        const maskPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        maskPath.setAttribute('fill', 'white');
+        maskPath.setAttribute('stroke', 'none');
+        mask.appendChild(maskPath);
+        maskSVG.appendChild(mask);
+        document.body.appendChild(maskSVG);
+
+        if (isThemeSwitch && tempPageElement) {
+            tempPageElement.style.mask = 'url(#animation-mask)';
+            tempPageElement.style.webkitMask = 'url(#animation-mask)';
+        } else if (currentPageElement) {
+            currentPageElement.style.mask = 'url(#animation-mask)';
+            currentPageElement.style.webkitMask = 'url(#animation-mask)';
+        }
+        // ===== КОНЕЦ СОЗДАНИЯ МАСКИ =====
+
+        let newLevel;
+        if (toCorner === 'br' || toCorner === 'tl') {
+            const existingLevels = this.linesState[toCorner].map(l => l.level);
+            newLevel = existingLevels.length === 0 ? 1 : Math.max(...existingLevels) + 1;
         } else {
-            this._themeSyncOrigCanvas = null;
-            this._themeSyncCloneCanvas = null;
+            newLevel = 1;
         }
-    }
 
-    if (currentPageElement && currentPageElement !== targetPageElement) {
-        currentPageElement.style.zIndex = '3';
-    }
-    if (targetPageElement && targetPageElement !== currentPageElement && !isThemeSwitch) {
-        targetPageElement.style.zIndex = '2';
-    }
-    
-    if (isThemeSwitch && tempPageElement) {
-        currentPageElement.style.zIndex = '3';
-        tempPageElement.style.zIndex = '2';
-    }
-
-    document.querySelectorAll('.page').forEach(page => {
-        if (page.id !== `page${currentPage}`) {
-            page.classList.remove('active');
-        }
-    });
-    if (targetPageElement && !isThemeSwitch) {
-        targetPageElement.classList.add('active');
-    }
-    
-    if (isThemeSwitch && tempPageElement) {
-        tempPageElement.classList.add('active');
-    }
-
-    // ===== СОЗДАЁМ МАСКУ =====
-    const maskSVG = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    maskSVG.setAttribute('width', '0');
-    maskSVG.setAttribute('height', '0');
-    maskSVG.style.position = 'absolute';
-
-    const mask = document.createElementNS('http://www.w3.org/2000/svg', 'mask');
-    mask.setAttribute('id', 'animation-mask');
-    mask.setAttribute('maskContentUnits', 'objectBoundingBox');
-    mask.setAttribute('x', '0');
-    mask.setAttribute('y', '0');
-    mask.setAttribute('width', '1');
-    mask.setAttribute('height', '1');
-
-    const maskPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    maskPath.setAttribute('fill', 'white');
-    maskPath.setAttribute('stroke', 'none');
-    mask.appendChild(maskPath);
-    maskSVG.appendChild(mask);
-    document.body.appendChild(maskSVG);
-
-    if (isThemeSwitch && tempPageElement) {
-        tempPageElement.style.mask = 'url(#animation-mask)';
-        tempPageElement.style.webkitMask = 'url(#animation-mask)';
-    } else if (currentPageElement) {
-        currentPageElement.style.mask = 'url(#animation-mask)';
-        currentPageElement.style.webkitMask = 'url(#animation-mask)';
-    }
-    // ===== КОНЕЦ СОЗДАНИЯ МАСКИ =====
-
-    let newLevel;
-    if (toCorner === 'br' || toCorner === 'tl') {
-        const existingLevels = this.linesState[toCorner].map(l => l.level);
-        newLevel = existingLevels.length === 0 ? 1 : Math.max(...existingLevels) + 1;
-    } else {
-        newLevel = 1;
-    }
-
-    const getPointsWithOffset = (corner, level, offset) => {
-        const offsetX = this.pxToPercentX(offset, w);
-        const offsetY = this.pxToPercentY(offset, h);
-        
-        let widthLength, heightLength;
-        
-        if (level === 1) {
-            widthLength = this.WIDTH_LENGTH_1;
-            heightLength = this.HEIGHT_LENGTH_1;
-        } else if (level === 2) {
-            widthLength = this.WIDTH_LENGTH_2;
-            heightLength = this.HEIGHT_LENGTH_2;
-        } else {
-            widthLength = this.WIDTH_LENGTH_3;
-            heightLength = this.HEIGHT_LENGTH_3;
-        }
-        
-        const radiusX = this.pxToPercentX(this.CORNER_RADIUS, w);
-        const radiusY = this.pxToPercentY(this.CORNER_RADIUS, h);
-
-        if (corner === 'tl') {
-            return {
-                p0: { x: offsetX + widthLength, y: offsetY },
-                p1: { x: offsetX + radiusX, y: offsetY },
-                p2: { x: offsetX, y: offsetY },
-                p3: { x: offsetX, y: offsetY + radiusY },
-                p4: { x: offsetX, y: offsetY + radiusY },
-                p5: { x: offsetX, y: offsetY + heightLength }
-            };
-        } else if (corner === 'tr') {
-            return {
-                p0: { x: 100 - offsetX - widthLength, y: offsetY },
-                p1: { x: 100 - offsetX - radiusX, y: offsetY },
-                p2: { x: 100 - offsetX, y: offsetY },
-                p3: { x: 100 - offsetX, y: offsetY + radiusY },
-                p4: { x: 100 - offsetX, y: offsetY + radiusY },
-                p5: { x: 100 - offsetX, y: offsetY + heightLength }
-            };
-        } else if (corner === 'br') {
-            return {
-                p0: { x: 100 - offsetX, y: 100 - offsetY - heightLength },
-                p1: { x: 100 - offsetX, y: 100 - offsetY - radiusY },
-                p2: { x: 100 - offsetX, y: 100 - offsetY },
-                p3: { x: 100 - offsetX - radiusX, y: 100 - offsetY },
-                p4: { x: 100 - offsetX - radiusX, y: 100 - offsetY },
-                p5: { x: 100 - offsetX - widthLength, y: 100 - offsetY }
-            };
-        } else if (corner === 'bl') {
-            return {
-                p0: { x: offsetX, y: 100 - offsetY - heightLength },
-                p1: { x: offsetX, y: 100 - offsetY - radiusY },
-                p2: { x: offsetX, y: 100 - offsetY },
-                p3: { x: offsetX + radiusX, y: 100 - offsetY },
-                p4: { x: offsetX + radiusX, y: 100 - offsetY },
-                p5: { x: offsetX + widthLength, y: 100 - offsetY }
-            };
-        }
-    };
-
-    const toRelative = (points) => ({
-        p0: { x: points.p0.x / 100, y: points.p0.y / 100 },
-        p1: { x: points.p1.x / 100, y: points.p1.y / 100 },
-        p2: { x: points.p2.x / 100, y: points.p2.y / 100 },
-        p3: { x: points.p3.x / 100, y: points.p3.y / 100 },
-        p4: { x: points.p4.x / 100, y: points.p4.y / 100 },
-        p5: { x: points.p5.x / 100, y: points.p5.y / 100 }
-    });
-
-    const startOffset = this.BASE_OFFSET + (level - 1) * this.LINE_SPACING;
-    const startPoints = getPointsWithOffset(fromCorner, level, startOffset);
-
-    const endOffset = this.BASE_OFFSET + (newLevel - 1) * this.LINE_SPACING;
-    const endPoints = getPointsWithOffset(toCorner, newLevel, endOffset);
-
-    const midOffset = (startOffset + endOffset) / 2;
-    
-    let midPoints;
-    const isBRTL = (fromCorner === 'br' && toCorner === 'tl');
-    const isTLBR = (fromCorner === 'tl' && toCorner === 'br');
-    const isTRBL = (fromCorner === 'tr' && toCorner === 'bl');
-    const isBLTR = (fromCorner === 'bl' && toCorner === 'tr');
-
-    if (isTRBL || isBLTR) {
-        const midOffsetX = this.pxToPercentX(midOffset, w);
-        const midOffsetY = this.pxToPercentY(midOffset, h);
-        
-        midPoints = {
-            p0: { x: midOffsetX, y: midOffsetY },
-            p1: { x: midOffsetX, y: midOffsetY },
-            p2: { x: midOffsetX, y: midOffsetY },
-            p3: { x: 100 - midOffsetX, y: 100 - midOffsetY },
-            p4: { x: 100 - midOffsetX, y: 100 - midOffsetY },
-            p5: { x: 100 - midOffsetX, y: 100 - midOffsetY }
-        };
-    } else if (isBRTL) {
-        const midOffsetX = this.pxToPercentX(midOffset, w);
-        const midOffsetY = this.pxToPercentY(midOffset, h);
-        
-        midPoints = {
-            p0: { x: 100 - midOffsetX, y: midOffsetY },
-            p1: { x: 100 - midOffsetX, y: midOffsetY },
-            p2: { x: 100 - midOffsetX, y: midOffsetY },
-            p3: { x: midOffsetX, y: 100 - midOffsetY },
-            p4: { x: midOffsetX, y: 100 - midOffsetY },
-            p5: { x: midOffsetX, y: 100 - midOffsetY }
-        };
-    } else if (isTLBR) {
-        const midOffsetX = this.pxToPercentX(midOffset, w);
-        const midOffsetY = this.pxToPercentY(midOffset, h);
-        
-        midPoints = {
-            p0: { x: 100 - midOffsetX, y: midOffsetY },
-            p1: { x: 100 - midOffsetX, y: midOffsetY },
-            p2: { x: 100 - midOffsetX, y: midOffsetY },
-            p3: { x: midOffsetX, y: 100 - midOffsetY },
-            p4: { x: midOffsetX, y: 100 - midOffsetY },
-            p5: { x: midOffsetX, y: 100 - midOffsetY }
-        };
-    } else {
-        midPoints = startPoints;
-    }
-
-    const interpolatePoints = (start, end, t) => ({
-        p0: { x: start.p0.x + (end.p0.x - start.p0.x) * t, y: start.p0.y + (end.p0.y - start.p0.y) * t },
-        p1: { x: start.p1.x + (end.p1.x - start.p1.x) * t, y: start.p1.y + (end.p1.y - start.p1.y) * t },
-        p2: { x: start.p2.x + (end.p2.x - start.p2.x) * t, y: start.p2.y + (end.p2.y - start.p2.y) * t },
-        p3: { x: start.p3.x + (end.p3.x - start.p3.x) * t, y: start.p3.y + (end.p3.y - start.p3.y) * t },
-        p4: { x: start.p4.x + (end.p4.x - start.p4.x) * t, y: start.p4.y + (end.p4.y - start.p4.y) * t },
-        p5: { x: start.p5.x + (end.p5.x - start.p5.x) * t, y: start.p5.y + (end.p5.y - start.p5.y) * t }
-    });
-
-    const startTime = performance.now();
-    const duration = 2000;
-    const amplitude = 29.5;
-
-    const animate = (currentTime) => {
-        const elapsed = currentTime - startTime;
-        let progress = Math.min(elapsed / duration, 1);
-        
-        let currentPoints;
-        
-        if (progress < 0.5) {
-            const phaseProgress = progress * 2;
-            currentPoints = interpolatePoints(startPoints, midPoints, phaseProgress);
-            const offset = amplitude * Math.sin(phaseProgress * Math.PI);
+        const getPointsWithOffset = (corner, level, offset) => {
+            const offsetX = this.pxToPercentX(offset, w);
+            const offsetY = this.pxToPercentY(offset, h);
             
-            if (isTRBL) {
-                if (fromCorner === 'tr') {
-                    currentPoints.p2.x += offset;
+            let widthLength, heightLength;
+            
+            if (level === 1) {
+                widthLength = this.WIDTH_LENGTH_1;
+                heightLength = this.HEIGHT_LENGTH_1;
+            } else if (level === 2) {
+                widthLength = this.WIDTH_LENGTH_2;
+                heightLength = this.HEIGHT_LENGTH_2;
+            } else {
+                widthLength = this.WIDTH_LENGTH_3;
+                heightLength = this.HEIGHT_LENGTH_3;
+            }
+            
+            const radiusX = this.pxToPercentX(this.CORNER_RADIUS, w);
+            const radiusY = this.pxToPercentY(this.CORNER_RADIUS, h);
+
+            if (corner === 'tl') {
+                return {
+                    p0: { x: offsetX + widthLength, y: offsetY },
+                    p1: { x: offsetX + radiusX, y: offsetY },
+                    p2: { x: offsetX, y: offsetY },
+                    p3: { x: offsetX, y: offsetY + radiusY },
+                    p4: { x: offsetX, y: offsetY + radiusY },
+                    p5: { x: offsetX, y: offsetY + heightLength }
+                };
+            } else if (corner === 'tr') {
+                return {
+                    p0: { x: 100 - offsetX - widthLength, y: offsetY },
+                    p1: { x: 100 - offsetX - radiusX, y: offsetY },
+                    p2: { x: 100 - offsetX, y: offsetY },
+                    p3: { x: 100 - offsetX, y: offsetY + radiusY },
+                    p4: { x: 100 - offsetX, y: offsetY + radiusY },
+                    p5: { x: 100 - offsetX, y: offsetY + heightLength }
+                };
+            } else if (corner === 'br') {
+                return {
+                    p0: { x: 100 - offsetX, y: 100 - offsetY - heightLength },
+                    p1: { x: 100 - offsetX, y: 100 - offsetY - radiusY },
+                    p2: { x: 100 - offsetX, y: 100 - offsetY },
+                    p3: { x: 100 - offsetX - radiusX, y: 100 - offsetY },
+                    p4: { x: 100 - offsetX - radiusX, y: 100 - offsetY },
+                    p5: { x: 100 - offsetX - widthLength, y: 100 - offsetY }
+                };
+            } else if (corner === 'bl') {
+                return {
+                    p0: { x: offsetX, y: 100 - offsetY - heightLength },
+                    p1: { x: offsetX, y: 100 - offsetY - radiusY },
+                    p2: { x: offsetX, y: 100 - offsetY },
+                    p3: { x: offsetX + radiusX, y: 100 - offsetY },
+                    p4: { x: offsetX + radiusX, y: 100 - offsetY },
+                    p5: { x: offsetX + widthLength, y: 100 - offsetY }
+                };
+            }
+        };
+
+        const toRelative = (points) => ({
+            p0: { x: points.p0.x / 100, y: points.p0.y / 100 },
+            p1: { x: points.p1.x / 100, y: points.p1.y / 100 },
+            p2: { x: points.p2.x / 100, y: points.p2.y / 100 },
+            p3: { x: points.p3.x / 100, y: points.p3.y / 100 },
+            p4: { x: points.p4.x / 100, y: points.p4.y / 100 },
+            p5: { x: points.p5.x / 100, y: points.p5.y / 100 }
+        });
+
+        const startOffset = this.BASE_OFFSET + (level - 1) * this.LINE_SPACING;
+        const startPoints = getPointsWithOffset(fromCorner, level, startOffset);
+
+        const endOffset = this.BASE_OFFSET + (newLevel - 1) * this.LINE_SPACING;
+        const endPoints = getPointsWithOffset(toCorner, newLevel, endOffset);
+
+        const midOffset = (startOffset + endOffset) / 2;
+        
+        let midPoints;
+        const isBRTL = (fromCorner === 'br' && toCorner === 'tl');
+        const isTLBR = (fromCorner === 'tl' && toCorner === 'br');
+        const isTRBL = (fromCorner === 'tr' && toCorner === 'bl');
+        const isBLTR = (fromCorner === 'bl' && toCorner === 'tr');
+
+        if (isTRBL || isBLTR) {
+            const midOffsetX = this.pxToPercentX(midOffset, w);
+            const midOffsetY = this.pxToPercentY(midOffset, h);
+            
+            midPoints = {
+                p0: { x: midOffsetX, y: midOffsetY },
+                p1: { x: midOffsetX, y: midOffsetY },
+                p2: { x: midOffsetX, y: midOffsetY },
+                p3: { x: 100 - midOffsetX, y: 100 - midOffsetY },
+                p4: { x: 100 - midOffsetX, y: 100 - midOffsetY },
+                p5: { x: 100 - midOffsetX, y: 100 - midOffsetY }
+            };
+        } else if (isBRTL) {
+            const midOffsetX = this.pxToPercentX(midOffset, w);
+            const midOffsetY = this.pxToPercentY(midOffset, h);
+            
+            midPoints = {
+                p0: { x: 100 - midOffsetX, y: midOffsetY },
+                p1: { x: 100 - midOffsetX, y: midOffsetY },
+                p2: { x: 100 - midOffsetX, y: midOffsetY },
+                p3: { x: midOffsetX, y: 100 - midOffsetY },
+                p4: { x: midOffsetX, y: 100 - midOffsetY },
+                p5: { x: midOffsetX, y: 100 - midOffsetY }
+            };
+        } else if (isTLBR) {
+            const midOffsetX = this.pxToPercentX(midOffset, w);
+            const midOffsetY = this.pxToPercentY(midOffset, h);
+            
+            midPoints = {
+                p0: { x: 100 - midOffsetX, y: midOffsetY },
+                p1: { x: 100 - midOffsetX, y: midOffsetY },
+                p2: { x: 100 - midOffsetX, y: midOffsetY },
+                p3: { x: midOffsetX, y: 100 - midOffsetY },
+                p4: { x: midOffsetX, y: 100 - midOffsetY },
+                p5: { x: midOffsetX, y: 100 - midOffsetY }
+            };
+        } else {
+            midPoints = startPoints;
+        }
+
+        const interpolatePoints = (start, end, t) => ({
+            p0: { x: start.p0.x + (end.p0.x - start.p0.x) * t, y: start.p0.y + (end.p0.y - start.p0.y) * t },
+            p1: { x: start.p1.x + (end.p1.x - start.p1.x) * t, y: start.p1.y + (end.p1.y - start.p1.y) * t },
+            p2: { x: start.p2.x + (end.p2.x - start.p2.x) * t, y: start.p2.y + (end.p2.y - start.p2.y) * t },
+            p3: { x: start.p3.x + (end.p3.x - start.p3.x) * t, y: start.p3.y + (end.p3.y - start.p3.y) * t },
+            p4: { x: start.p4.x + (end.p4.x - start.p4.x) * t, y: start.p4.y + (end.p4.y - start.p4.y) * t },
+            p5: { x: start.p5.x + (end.p5.x - start.p5.x) * t, y: start.p5.y + (end.p5.y - start.p5.y) * t }
+        });
+
+        const startTime = performance.now();
+        const duration = 2000;
+        const amplitude = 29.5;
+
+        const animate = (currentTime) => {
+            const elapsed = currentTime - startTime;
+            let progress = Math.min(elapsed / duration, 1);
+            
+            let currentPoints;
+            
+            if (progress < 0.5) {
+                const phaseProgress = progress * 2;
+                currentPoints = interpolatePoints(startPoints, midPoints, phaseProgress);
+                const offset = amplitude * Math.sin(phaseProgress * Math.PI);
+                
+                if (isTRBL) {
+                    if (fromCorner === 'tr') {
+                        currentPoints.p2.x += offset;
+                        currentPoints.p3.y -= offset;
+                    }
+                } else if (isBLTR) {
+                    if (fromCorner === 'bl') {
+                        currentPoints.p2.y += offset;
+                        currentPoints.p3.x -= offset;
+                    }
+                } else if (isBRTL) {
+                    currentPoints.p2.y += offset;
+                    currentPoints.p3.x += offset;
+                } else if (isTLBR) {
+                    currentPoints.p2.x -= offset;
                     currentPoints.p3.y -= offset;
                 }
-            } else if (isBLTR) {
-                if (fromCorner === 'bl') {
-                    currentPoints.p2.y += offset;
-                    currentPoints.p3.x -= offset;
-                }
-            } else if (isBRTL) {
-                currentPoints.p2.y += offset;
-                currentPoints.p3.x += offset;
-            } else if (isTLBR) {
-                currentPoints.p2.x -= offset;
-                currentPoints.p3.y -= offset;
-            }
-        } else {
-            const phaseProgress = (progress - 0.5) * 2;
-            currentPoints = interpolatePoints(midPoints, endPoints, phaseProgress);
-            const offset = amplitude * Math.sin(phaseProgress * Math.PI);
-            
-            if (isTRBL) {
-                if (toCorner === 'bl') {
-                    currentPoints.p2.y += offset;
-                    currentPoints.p3.x -= offset;
-                }
-            } else if (isBLTR) {
-                if (toCorner === 'tr') {
-                    currentPoints.p2.x += offset;
+            } else {
+                const phaseProgress = (progress - 0.5) * 2;
+                currentPoints = interpolatePoints(midPoints, endPoints, phaseProgress);
+                const offset = amplitude * Math.sin(phaseProgress * Math.PI);
+                
+                if (isTRBL) {
+                    if (toCorner === 'bl') {
+                        currentPoints.p2.y += offset;
+                        currentPoints.p3.x -= offset;
+                    }
+                } else if (isBLTR) {
+                    if (toCorner === 'tr') {
+                        currentPoints.p2.x += offset;
+                        currentPoints.p3.y -= offset;
+                    }
+                } else if (isBRTL) {
+                    currentPoints.p2.x -= offset;
                     currentPoints.p3.y -= offset;
+                } else if (isTLBR) {
+                    currentPoints.p2.y += offset;
+                    currentPoints.p3.x += offset;
                 }
-            } else if (isBRTL) {
-                currentPoints.p2.x -= offset;
-                currentPoints.p3.y -= offset;
-            } else if (isTLBR) {
-                currentPoints.p2.y += offset;
-                currentPoints.p3.x += offset;
             }
-        }
 
-        const newPath = `
-            M ${currentPoints.p0.x},${currentPoints.p0.y}
-            L ${currentPoints.p1.x},${currentPoints.p1.y}
-            C ${currentPoints.p2.x},${currentPoints.p2.y} ${currentPoints.p3.x},${currentPoints.p3.y} ${currentPoints.p4.x},${currentPoints.p4.y}
-            L ${currentPoints.p5.x},${currentPoints.p5.y}
-        `;
-        line.setAttribute('d', newPath);
-        
-        const maskPoints = this.getMaskPointsFromLinePoints(
-            currentPoints, 
-            fromCorner, 
-            startOffset, 
-            endOffset, 
-            progress 
-        );
-        
-        const relativePoints = toRelative(maskPoints);
-        
-        let maskPathData;
-        
-        if (isThemeSwitch) {
-            // Для смены темы - инвертированная маска: показываем область ЗА линией
-            maskPathData = `
-                M 0,0
-                L 1,0
-                L 1,1
-                L 0,1
-                Z
-                M ${relativePoints.p0.x},${relativePoints.p0.y}
-                L ${relativePoints.p1.x},${relativePoints.p1.y}
-                L ${currentPoints.p1.x / 100},${currentPoints.p1.y / 100}
-                C ${currentPoints.p2.x / 100},${currentPoints.p2.y / 100} ${currentPoints.p3.x / 100},${currentPoints.p3.y / 100} ${currentPoints.p4.x / 100},${currentPoints.p4.y / 100}
-                L ${relativePoints.p5.x},${relativePoints.p5.y}
-                Z
+            const newPath = `
+                M ${currentPoints.p0.x},${currentPoints.p0.y}
+                L ${currentPoints.p1.x},${currentPoints.p1.y}
+                C ${currentPoints.p2.x},${currentPoints.p2.y} ${currentPoints.p3.x},${currentPoints.p3.y} ${currentPoints.p4.x},${currentPoints.p4.y}
+                L ${currentPoints.p5.x},${currentPoints.p5.y}
             `;
-            maskPath.setAttribute('fill-rule', 'evenodd');
-        } else {
-            // Для перехода между страницами - обычная маска: показываем область ПЕРЕД линией
-            maskPathData = `
-                M ${relativePoints.p0.x},${relativePoints.p0.y}
-                L ${relativePoints.p1.x},${relativePoints.p1.y}
-                L ${currentPoints.p1.x / 100},${currentPoints.p1.y / 100}
-                C ${currentPoints.p2.x / 100},${currentPoints.p2.y / 100} ${currentPoints.p3.x / 100},${currentPoints.p3.y / 100} ${currentPoints.p4.x / 100},${currentPoints.p4.y / 100}
-                L ${relativePoints.p5.x},${relativePoints.p5.y}
-                Z
-            `;
-        }
-        
-        maskPath.setAttribute('d', maskPathData);
-
-        if (isThemeSwitch && this._themeSyncOrigCanvas && this._themeSyncCloneCanvas) {
-            const oc = this._themeSyncOrigCanvas;
-            const cc = this._themeSyncCloneCanvas;
-            if (cc.width !== oc.width) cc.width = oc.width;
-            if (cc.height !== oc.height) cc.height = oc.height;
-            const cctx = cc.getContext('2d');
-            if (cctx) {
-                cctx.clearRect(0, 0, cc.width, cc.height);
-                cctx.drawImage(oc, 0, 0);
-            }
-        }
-
-        if (progress < 1) {
-            requestAnimationFrame(animate);
-        } else {
-            toContainer.appendChild(svg);
-
-            this.linesState[fromCorner] = this.linesState[fromCorner].filter(l => l.id !== lineId);
-            this.linesState[toCorner].push({
-                id: lineId,
-                level: newLevel,
-                corner: toCorner
-            });
-
-            line.setAttribute('stroke', '#999');
-            line.setAttribute('stroke-width', this.LINE_THICKNESS);
-
+            line.setAttribute('d', newPath);
+            
+            const maskPoints = this.getMaskPointsFromLinePoints(
+                currentPoints, 
+                fromCorner, 
+                startOffset, 
+                endOffset, 
+                progress 
+            );
+            
+            const relativePoints = toRelative(maskPoints);
+            
+            let maskPathData;
+            
             if (isThemeSwitch) {
-                this.switchTheme();
-                
-                // Останавливаем синхронизацию прокрутки
-                if (this.syncScrollId) {
-                    clearInterval(this.syncScrollId);
-                    this.syncScrollId = null;
+                // Для смены темы - инвертированная маска: показываем область ЗА линией
+                maskPathData = `
+                    M 0,0
+                    L 1,0
+                    L 1,1
+                    L 0,1
+                    Z
+                    M ${relativePoints.p0.x},${relativePoints.p0.y}
+                    L ${relativePoints.p1.x},${relativePoints.p1.y}
+                    L ${currentPoints.p1.x / 100},${currentPoints.p1.y / 100}
+                    C ${currentPoints.p2.x / 100},${currentPoints.p2.y / 100} ${currentPoints.p3.x / 100},${currentPoints.p3.y / 100} ${currentPoints.p4.x / 100},${currentPoints.p4.y / 100}
+                    L ${relativePoints.p5.x},${relativePoints.p5.y}
+                    Z
+                `;
+                maskPath.setAttribute('fill-rule', 'evenodd');
+            } else {
+                // Для перехода между страницами - обычная маска: показываем область ПЕРЕД линией
+                maskPathData = `
+                    M ${relativePoints.p0.x},${relativePoints.p0.y}
+                    L ${relativePoints.p1.x},${relativePoints.p1.y}
+                    L ${currentPoints.p1.x / 100},${currentPoints.p1.y / 100}
+                    C ${currentPoints.p2.x / 100},${currentPoints.p2.y / 100} ${currentPoints.p3.x / 100},${currentPoints.p3.y / 100} ${currentPoints.p4.x / 100},${currentPoints.p4.y / 100}
+                    L ${relativePoints.p5.x},${relativePoints.p5.y}
+                    Z
+                `;
+            }
+            
+            maskPath.setAttribute('d', maskPathData);
+
+            if (isThemeSwitch && this._themeSyncOrigCanvas && this._themeSyncCloneCanvas) {
+                const oc = this._themeSyncOrigCanvas;
+                const cc = this._themeSyncCloneCanvas;
+                if (cc.width !== oc.width) cc.width = oc.width;
+                if (cc.height !== oc.height) cc.height = oc.height;
+                const cctx = cc.getContext('2d');
+                if (cctx) {
+                    cctx.clearRect(0, 0, cc.width, cc.height);
+                    cctx.drawImage(oc, 0, 0);
                 }
-                
-                if (tempPageElement) {
-                    tempPageElement.remove();
+            }
+
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                toContainer.appendChild(svg);
+
+                this.linesState[fromCorner] = this.linesState[fromCorner].filter(l => l.id !== lineId);
+                this.linesState[toCorner].push({
+                    id: lineId,
+                    level: newLevel,
+                    corner: toCorner
+                });
+
+                line.setAttribute('stroke', '#999');
+                line.setAttribute('stroke-width', this.LINE_THICKNESS);
+
+                if (isThemeSwitch) {
+                    this.switchTheme();
+                    
+                    // Останавливаем синхронизацию прокрутки
+                    if (this.syncScrollId) {
+                        clearInterval(this.syncScrollId);
+                        this.syncScrollId = null;
+                    }
+                    
+                    if (tempPageElement) {
+                        tempPageElement.remove();
+                    }
+                    
+                    if (currentPageElement) {
+                        currentPageElement.style.mask = '';
+                        currentPageElement.style.webkitMask = '';
+                        currentPageElement.style.zIndex = '';
+                    }
+                    maskSVG.remove();
+                    
+                    this.linesState[toCorner].sort((a, b) => a.level - b.level);
+                    this.init(); 
+                    
+                    // ===== РАЗБЛОКИРУЕМ ПРОКРУТКУ =====
+                    document.body.style.overflow = this.originalBodyOverflow || '';
+                    const page4ContainerAfter = document.querySelector('.page4-container');
+                    if (page4ContainerAfter) {
+                        page4ContainerAfter.style.overflow = this.originalPage4Overflow || '';
+                    }
+                    
+                    this.isAnimating = false;
+                    return;
+                }
+
+                if (currentPageElement) {
+                    currentPageElement.style.zIndex = '';
+                }
+                if (targetPageElement) {
+                    targetPageElement.style.zIndex = '';
+                }
+
+                if (currentPageElement) {
+                    currentPageElement.classList.remove('active');
                 }
                 
                 if (currentPageElement) {
                     currentPageElement.style.mask = '';
                     currentPageElement.style.webkitMask = '';
-                    currentPageElement.style.zIndex = '';
                 }
+                
                 maskSVG.remove();
-                
+
                 this.linesState[toCorner].sort((a, b) => a.level - b.level);
-                this.init(); 
-                
+                this.redrawZonesOnly();
+
                 // ===== РАЗБЛОКИРУЕМ ПРОКРУТКУ =====
                 document.body.style.overflow = this.originalBodyOverflow || '';
                 const page4ContainerAfter = document.querySelector('.page4-container');
                 if (page4ContainerAfter) {
                     page4ContainerAfter.style.overflow = this.originalPage4Overflow || '';
                 }
-                
+
+                // ===== СИНХРОНИЗАЦИЯ ШИРИНЫ ПЕРВОЙ СТРОКИ ОПИСАНИЯ НА PAGE4 =====
+                if (targetPageElement && targetPageElement.id === 'page4' && window.page4Manager) {
+                    setTimeout(() => {
+                        window.page4Manager.syncFirstLineWidth();
+                    }, 50);
+                }
+
                 this.isAnimating = false;
-                return;
             }
+        };
 
-            if (currentPageElement) {
-                currentPageElement.style.zIndex = '';
-            }
-            if (targetPageElement) {
-                targetPageElement.style.zIndex = '';
-            }
-
-            if (currentPageElement) {
-                currentPageElement.classList.remove('active');
-            }
-            
-            if (currentPageElement) {
-                currentPageElement.style.mask = '';
-                currentPageElement.style.webkitMask = '';
-            }
-            
-            maskSVG.remove();
-
-            this.linesState[toCorner].sort((a, b) => a.level - b.level);
-            this.redrawZonesOnly();
-
-            // ===== РАЗБЛОКИРУЕМ ПРОКРУТКУ =====
-            document.body.style.overflow = this.originalBodyOverflow || '';
-            const page4ContainerAfter = document.querySelector('.page4-container');
-            if (page4ContainerAfter) {
-                page4ContainerAfter.style.overflow = this.originalPage4Overflow || '';
-            }
-
-            // ===== СИНХРОНИЗАЦИЯ ШИРИНЫ ПЕРВОЙ СТРОКИ ОПИСАНИЯ НА PAGE4 =====
-            if (targetPageElement && targetPageElement.id === 'page4' && window.page4Manager) {
-                setTimeout(() => {
-                    window.page4Manager.syncFirstLineWidth();
-                }, 50);
-            }
-
-            this.isAnimating = false;
-        }
-    };
-
-    requestAnimationFrame(animate);
-}
+        requestAnimationFrame(animate);
+    }
 
     // Вспомогательная функция для создания пути из точек
     endPointsToPath(corner, points) {
@@ -1046,8 +1039,6 @@ animateLineTransition(line, fromCorner, level) {
 
         const w = window.innerWidth;
         const h = window.innerHeight;
-
-        console.log('redrawZonesOnly, состояние:', JSON.parse(JSON.stringify(this.linesState)));
 
         // Для каждого угла создаём зоны на основе существующих линий
         Object.entries(this.linesState).forEach(([corner, lines]) => {
@@ -1238,7 +1229,6 @@ animateLineTransition(line, fromCorner, level) {
         });
 
         this.updateZonesVisibility();
-        console.log('Зоны перерисованы');
     }
 
     easeInOutCubic(x) {
