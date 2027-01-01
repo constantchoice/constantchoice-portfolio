@@ -73,6 +73,8 @@
     <link rel="stylesheet" href="css/gallery.css">
     <link rel="stylesheet" href="css/page3.css">
     <link rel="stylesheet" href="css/page4.css">
+    <!-- Mobile shell overrides; loaded after the original page styles. -->
+    <link rel="stylesheet" href="css/mobile.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.120/Build/Cesium/Widgets/widgets.css">
     <script src="https://cdn.jsdelivr.net/npm/cesium@1.120/Build/Cesium/Cesium.js"></script>
 
@@ -160,58 +162,6 @@
     <div class="corner corner-br"></div>
     <div class="corner corner-bl"></div>
     
-<!--     <div class="controls">
-        <h3>🎨 Настройки линий</h3>
-        
-        <h4>📏 Общие параметры</h4>
-        
-        <div class="control-item">
-            <label>📏 Толщина линии (px) <span id="thicknessValue">3</span></label>
-            <input type="range" id="thickness" min="1" max="10" value="3" step="0.5">
-        </div>
-        
-        <div class="control-item">
-            <label>📍 Отступ от края (px) <span id="offsetValue">20</span></label>
-            <input type="range" id="offset" min="5" max="100" value="20" step="1">
-        </div>
-        
-        <div class="control-item">
-            <label>🔲 Расстояние между уровнями (px) <span id="spacingValue">15</span></label>
-            <input type="range" id="spacing" min="5" max="50" value="15" step="1">
-        </div>
-        
-        <div class="control-item">
-            <label>⚪ Радиус скругления (px) <span id="radiusValue">20</span></label>
-            <input type="range" id="radius" min="5" max="50" value="20" step="1">
-        </div>
-        
-        <h4>📐 Длина линий по уровням</h4>
-        
-        <div class="control-item">
-            <label><span class="level-badge level-1"></span> Level 1 - по ширине (%) <span id="widthLength1Value">28</span></label>
-            <input type="range" id="widthLength1" min="10" max="50" value="28" step="1">
-        </div>
-        
-        <div class="control-item">
-            <label><span class="level-badge level-1"></span> Level 1 - по высоте (%) <span id="heightLength1Value">28</span></label>
-            <input type="range" id="heightLength1" min="10" max="50" value="28" step="1">
-        </div>
-        
-        <div class="control-item">
-            <label><span class="level-badge level-2"></span> Level 2 - по ширине (%) <span id="widthLength2Value">28</span></label>
-            <input type="range" id="widthLength2" min="10" max="50" value="28" step="1">
-        </div>
-        
-        <div class="control-item">
-            <label><span class="level-badge level-2"></span> Level 2 - по высоте (%) <span id="heightLength2Value">28</span></label>
-            <input type="range" id="heightLength2" min="10" max="50" value="28" step="1">
-        </div>
-        
-        <button class="update-btn" id="updateBtn">🔄 Обновить</button>
-    </div> -->
-    
-    <!-- <div class="resolution-info" id="resolutionInfo">Загрузка...</div> -->
-
     <!-- LIBS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
@@ -226,6 +176,12 @@
     <script src="js/ProjectGallery.js"></script>
     <script src="js/Page3Manager.js"></script>
     <script src="js/Page4Manager.js"></script>
+    <script src="js/mobile.config.js"></script>
+    <script src="js/DeviceManager.js"></script>
+    <script src="js/MobileWorld.js"></script>
+    <script src="js/MobileThemeSurface.js"></script>
+    <script src="js/MobileApp.js"></script>
+
     <script src="js/main.js"></script>
 </body>
 </html>
