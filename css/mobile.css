@@ -334,7 +334,7 @@ body.mobile-mode .mobile-theme-track {
   width: 400vw;
   height: 100%;
   overflow: visible;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
   will-change: transform;
   transform: translate3d(0, 0, 0);
@@ -377,7 +377,7 @@ body.mobile-mode .mobile-notch-layer {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  z-index: 2;
   display: block;
   pointer-events: none;
   overflow: hidden;
@@ -460,4 +460,29 @@ body.mobile-mode .mobile-notch-shape {
     width: 100%;
     min-height: 150px;
   }
+}
+
+/* PAGE 1: фон → плашка → содержимое */
+body.mobile-mode #page1 > .mobile-theme-reveal-viewport {
+    position: absolute !important;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+body.mobile-mode #page1 > .page-content {
+    position: relative;
+    z-index: 2;
+}
+
+/* PAGE 3: фон → плашка → содержимое */
+body.mobile-mode #page3 > .mobile-theme-reveal-viewport {
+    position: absolute !important;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+body.mobile-mode #page3 > .page3-container {
+    z-index: 2;
 }
