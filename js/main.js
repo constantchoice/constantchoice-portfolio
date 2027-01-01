@@ -198,11 +198,8 @@ function initPage4() {
     window.page4Manager = new Page4Manager();
 }
 
-function initGallery() {
-    const gallery = new ProjectGallery('page2');
-    
-    // Проекты
-    const projects = [
+
+const PROJECTS = [  
         {
             name: 'to bb',
             url: 'https://www.behance.net/gallery/184928549/To-bb',
@@ -1735,6 +1732,14 @@ function initGallery() {
             ]
         } */
     ];
+
+window.PROJECTS = PROJECTS;
+
+function initGallery() {
+    const gallery = new ProjectGallery('page2');
+    
+    // Проекты
+    const projects = window.PROJECTS;
     
     // Добавляем проекты в галерею
     projects.forEach(project => {

@@ -1,8 +1,7 @@
 /**
  * MobileApp
- * Builds the mobile shell (MobileWorld + MobileThemeSurface) and initializes
- * the existing content managers (signature, page3, page4, Cesium gallery).
- * Desktop flow in main.js is untouched.
+ * Собирает мобильную сцену (MobileWorld + MobileThemeSurface) и запускает
+ * существующие контентные менеджеры. Десктопный flow в main.js не затрагивается.
  */
 (function (global) {
   'use strict';
@@ -15,6 +14,9 @@
       this._unsubscribeDevice = null;
       this._destroyed = false;
       this._managers = {};
+      this._initRaf = 0;
+      this._signatureCleanup = null;
+      this.options = options;
 
       if (!this.device || !this.device.isMobile()) {
         this.enabled = false;
@@ -32,37 +34,52 @@
         return;
       }
 
-      // 1. Горизонтальная сцена 400vw
-      this.world = new global.MobileWorld(global.MOBILE_CONFIG?.WORLD || {});
+      try {
+        // 1. Горизонтальная сцена 400vw.
+        this.world = new global.MobileWorld(global.MOBILE_CONFIG?.WORLD || {});
 
-      // 2. Тематическая поверхность + чёлка
-      this.themeSurface = new global.MobileThemeSurface(this.world, global.MOBILE_CONFIG?.NOTCH || {});
-      this.world.setThemeSurface(this.themeSurface);
+        // 2. Тематическая поверхность + чёлка.
+        this.themeSurface = new global.MobileThemeSurface(
+          this.world,
+          global.MOBILE_CONFIG?.NOTCH || {}
+        );
+        this.world.setThemeSurface(this.themeSurface);
 
-      document.body.classList.add('mobile-mode-ready');
-      global.mobileApp = this;
+        document.body.classList.add('mobile-mode-ready');
+        global.mobileApp = this;
 
-      // 3. Контентные менеджеры (после сборки сцены, чтобы размеры были верны)
-      requestAnimationFrame(() => {
-        this._initContentManagers();
-      });
+        // Контентные менеджеры запускаем после первого layout pass.
+        this._initRaf = requestAnimationFrame(() => {
+          this._initRaf = 0;
+          if (!this._destroyed) this._initContentManagers();
+        });
 
-      // 4. Реакция на смену режима
-      this._unsubscribeDevice = this.device.onChange((isMobile) => {
-        if (!isMobile && !this._destroyed) {
-          window.location.reload();
+        // При переходе в desktop перезагружаем страницу в обычном режиме.
+        if (typeof this.device.onChange === 'function') {
+          this._unsubscribeDevice = this.device.onChange(isMobile => {
+            if (!isMobile && !this._destroyed) {
+              window.location.reload();
+            }
+          });
         }
-      });
+      } catch (error) {
+        console.error('[MobileApp] initialization failed:', error);
+        this.destroy();
+        this.enabled = false;
+      }
     }
 
     _initContentManagers() {
+      if (this._destroyed) return;
+
       // --- Подпись на Main ---
       try {
         if (typeof initSignature === 'function') {
-          initSignature();
+          const cleanup = initSignature();
+          if (typeof cleanup === 'function') this._signatureCleanup = cleanup;
         }
-      } catch (e) {
-        console.error('[MobileApp] signature', e);
+      } catch (error) {
+        console.error('[MobileApp] signature', error);
       }
 
       // --- About (page3) ---
@@ -70,8 +87,8 @@
         if (typeof Page3Manager === 'function') {
           this._managers.page3 = new Page3Manager();
         }
-      } catch (e) {
-        console.error('[MobileApp] page3', e);
+      } catch (error) {
+        console.error('[MobileApp] page3', error);
       }
 
       // --- Shop (page4) ---
@@ -79,61 +96,69 @@
         if (typeof Page4Manager === 'function') {
           this._managers.page4 = new Page4Manager();
         }
-      } catch (e) {
-        console.error('[MobileApp] page4', e);
+      } catch (error) {
+        console.error('[MobileApp] page4', error);
       }
 
       // --- Gallery (Cesium) ---
       try {
-        if (typeof initGallery === 'function') {
-          initGallery();
+        if (typeof global.MobileGallery === 'function') {
+          this._managers.gallery = new global.MobileGallery('page2');
+          this._managers.gallery.setThemeSurface(this.themeSurface, this.world);
         }
-      } catch (e) {
-        console.error('[MobileApp] gallery', e);
+      } catch (error) {
+        console.error('[MobileApp] gallery', error);
       }
 
-      // --- Настройка Cesium для мобилы:
-      //     1 палец — вращение планеты,
-      //     2 пальца — ТОЛЬКО zoom (без вращения/панорамы/наклона)
-      setTimeout(() => {
-        if (window.cesiumViewer && window.Cesium) {
-          try {
-            const ctrl = window.cesiumViewer.scene.screenSpaceCameraController;
-
-            // Один палец — вращение (как на десктопе)
-            ctrl.rotateEventTypes = Cesium.CameraEventType.LEFT_DRAG;
-
-            // Два пальца — только zoom
-            ctrl.zoomEventTypes = Cesium.CameraEventType.PINCH;
-
-            // Отключаем всё лишнее
-            ctrl.tiltEventTypes = [];
-            ctrl.translateEventTypes = [];
-            ctrl.lookEventTypes = [];
-            ctrl.enableTranslate = false;
-            ctrl.enableTilt = false;
-            ctrl.enableLook = false;
-
-          } catch (e) {
-            console.error('[MobileApp] Cesium config', e);
-          }
-        }
-      }, 600);
+      // Управление Cesium touch-жестами теперь настраивается внутри MobileGallery
+      // отдельно для обоих Viewer'ов. Старый global.cesiumViewer здесь намеренно
+      // не трогаем: он может быть не тем экземпляром, который виден на Gallery.
     }
 
     getState() {
       return {
         enabled: this.enabled,
-        world: this.world?.getState() || null,
-        theme: this.themeSurface?.theme || null
+        world: this.world?.getState?.() || null,
+        theme: this.themeSurface?.theme || null,
+        gallery: this._managers.gallery?.getState?.() || null
       };
     }
 
     destroy() {
+      if (this._destroyed) return;
       this._destroyed = true;
-      if (this._unsubscribeDevice) this._unsubscribeDevice();
-      if (this.themeSurface) this.themeSurface.destroy();
-      if (this.world) this.world.destroy();
+
+      if (this._initRaf) {
+        cancelAnimationFrame(this._initRaf);
+        this._initRaf = 0;
+      }
+
+      if (typeof this._unsubscribeDevice === 'function') {
+        try { this._unsubscribeDevice(); } catch (error) {}
+      }
+      this._unsubscribeDevice = null;
+
+      if (typeof this._signatureCleanup === 'function') {
+        try { this._signatureCleanup(); } catch (error) {}
+      }
+      this._signatureCleanup = null;
+
+      // Сначала уничтожаем менеджеры, которые используют world / surface.
+      Object.values(this._managers).forEach(manager => {
+        try {
+          if (manager && typeof manager.destroy === 'function') manager.destroy();
+        } catch (error) {
+          console.warn('[MobileApp] manager destroy failed:', error);
+        }
+      });
+      this._managers = {};
+
+      try { this.themeSurface?.destroy?.(); } catch (error) {}
+      try { this.world?.destroy?.(); } catch (error) {}
+
+      this.themeSurface = null;
+      this.world = null;
+
       document.body.classList.remove('mobile-mode-ready');
       if (global.mobileApp === this) delete global.mobileApp;
     }

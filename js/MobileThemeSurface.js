@@ -88,7 +88,8 @@
       this.notchPath = document.createElementNS(SVG_NS, 'path');
       this.notchPath.classList.add('mobile-notch-shape');
       this.notchSvg.appendChild(this.notchPath);
-      this.notchLayer.appendChild(this.notchSvg);
+      this.notchLayer.append(this.notchSvg, this.revealViewport);
+      this.track.append(this.base); 
 
       this.hitArea = document.createElement('button');
       this.hitArea.type = 'button';
@@ -106,7 +107,7 @@
     _updateNotchZ() {
       const light = this.theme === 'light';
       const active = this.isDragging || this.isAnimating;
-      this.notchLayer.style.zIndex = (light && !active) ? '50' : '1';
+      this.notchLayer.style.zIndex = (light && !active) ? '50' : '2';
     }
 
     _bind() {
@@ -226,7 +227,7 @@
 
       this.track.style.width = `${w * this.world.PAGE_COUNT}px`;
       this.track.style.transform = `translate3d(${-this.pageProgress * w}px,0,0)`;
-      this.revealViewport.style.left = `${this.pageProgress * w}px`;
+      this.revealViewport.style.left = '0px';
       this.revealViewport.style.width = `${w}px`;
       this.revealViewport.style.height = `${h}px`;
 
@@ -370,6 +371,19 @@
       const previous = this.revealFromTheme;
       this.theme = this.revealToTheme;
       this._applyBaseTheme();
+
+      // Синхронный commit-сигнал для менеджеров, которые рендерят отдельные
+      // theme-сцены (например, два Cesium Viewer). Он приходит после последнего
+      // mobile:themeprogress и до очистки SVG reveal в следующем кадре.
+      this.container.dispatchEvent(new CustomEvent('mobile:themecommit', {
+        detail: {
+          theme: this.theme,
+          previousTheme: previous,
+          pageProgress: this.pageProgress,
+          front: this.front,
+          direction: this.direction
+        }
+      }));
 
       requestAnimationFrame(() => {
         this.direction = this.theme === 'light' ? 'down' : 'up';
