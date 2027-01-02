@@ -2,10 +2,11 @@
  * MobileGallery — два синхронизированных Cesium Viewer (light / dark)
  * для мобильной Gallery + HTML-маркеры и превью проектов.
  *
- * Взаимодействие:
- *   - pointerdown на шаре (pickEllipsoid) → Cesium (rotate 1 палец / zoom 2 пальца)
- *   - pointerdown вне шара → свайп (Cesium отключается, MobileWorld листает)
- *   - zoomFactor 1.5 (быстрее pinch-zoom)
+ * Взаимодействие (простое и стабильное):
+ *   - На планете (canvas #page2) — Cesium: 1 палец rotate, 2 пальца zoom (zoomFactor 1.5).
+ *   - Свайп страниц — с чёлки (hitArea) и с других страниц (MobileWorld).
+ *   - MobileWorld исключает всю планету (canvas/cesium/hosts) → Cesium обрабатывает.
+ *   - Cesium-контроллер активного Viewer'а всегда включён (никаких disable/enable в жесте).
  */
 (function (global) {
   'use strict';
@@ -51,13 +52,9 @@
 
       this._previewsVisible = false;
 
-      // Флаг: текущий жест — свайп (не Cesium), т.к. pointerdown был вне шара
-      this._globeSwipe = false;
-
       this._build();
       this._bindMask();
       this._bindResize();
-      this._bindGlobePick();
       this._startMarkerLoop();
 
       console.log('[MobileGallery] init, theme =', this.currentTheme);
@@ -261,6 +258,7 @@
         destination: Cesium.Cartesian3.fromDegrees(initial.lng, initial.lat, initial.height)
       });
 
+      // 1 палец — только вращение, 2 пальца — только zoom (pinch)
       controller.rotateEventTypes = Cesium.CameraEventType.LEFT_DRAG;
       controller.zoomEventTypes = Cesium.CameraEventType.PINCH;
       controller.tiltEventTypes = [];
@@ -269,63 +267,10 @@
       controller.enableTranslate = false;
       controller.enableTilt = false;
       controller.enableLook = false;
+      controller.enableRotate = true;
+      controller.enableZoom = true;
 
       return viewer;
-    }
-
-    // -------------------------------------------------------------------------
-    // Pick: шар vs пустое пространство (для свайпа вне шара)
-    // -------------------------------------------------------------------------
-
-    _bindGlobePick() {
-      const Cesium = global.Cesium;
-
-      this._onGlobePointerDown = (e) => {
-        if (this._destroyed) return;
-        if (!this._isGalleryActive(this.world?.pageProgress)) return;
-        const viewer = this.activeViewer;
-        if (!viewer) return;
-
-        const canvas = viewer.scene.canvas;
-        const rect = canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const winPos = new Cesium.Cartesian2(x, y);
-
-        let onGlobe = false;
-        try {
-          const cartesian = viewer.scene.camera.pickEllipsoid(winPos, viewer.scene.globe.ellipsoid);
-          onGlobe = Boolean(cartesian);
-          if (!onGlobe) {
-            // fallback: pick (если что-то под курсором — считаем шаром/объектом)
-            const picked = viewer.scene.pick(winPos);
-            if (picked) onGlobe = true;
-          }
-        } catch (err) {
-          onGlobe = false;
-        }
-
-        if (onGlobe) {
-          this._globeSwipe = false;
-          this._setControllerEnabled(viewer, true);
-        } else {
-          this._globeSwipe = true;
-          this._setControllerEnabled(viewer, false);
-        }
-      };
-
-      this._onGlobePointerUp = () => {
-        if (this._destroyed) return;
-        // Всегда сбрасываем флаг и восстанавливаем Cesium для активного Viewer'а
-        this._globeSwipe = false;
-        const viewer = this.activeViewer;
-        if (viewer) this._setControllerEnabled(viewer, true);
-      };
-
-      this.galleryContainer.addEventListener('pointerdown', this._onGlobePointerDown, true);
-      window.addEventListener('pointerup', this._onGlobePointerUp);
-      window.addEventListener('pointercancel', this._onGlobePointerUp);
-      window.addEventListener('blur', this._onGlobePointerUp);
     }
 
     // -------------------------------------------------------------------------
@@ -516,6 +461,7 @@
       if (!viewer) return;
       const changed = this.activeViewer !== viewer;
       this.activeViewer = viewer;
+      // Включаем ввод только у активного Viewer'а (у неактивного — выкл)
       this._setControllerEnabled(this.lightViewer, viewer === this.lightViewer);
       this._setControllerEnabled(this.darkViewer, viewer === this.darkViewer);
       if (changed) {
@@ -962,8 +908,7 @@
         theme: this.currentTheme,
         transitionDirection: this._transitionDirection,
         activeViewer: this.activeViewer === this.darkViewer ? 'dark' : 'light',
-        projects: this.projects.length,
-        globeSwipe: this._globeSwipe
+        projects: this.projects.length
       };
     }
 
@@ -975,14 +920,6 @@
       if (this._resizeObserver) this._resizeObserver.disconnect();
       if (this._resizeHandler) window.removeEventListener('resize', this._resizeHandler);
       if (this._resizeRaf) cancelAnimationFrame(this._resizeRaf);
-
-      if (this._onGlobePointerDown) {
-        this.galleryContainer?.removeEventListener('pointerdown', this._onGlobePointerDown, true);
-      }
-      if (this._onGlobePointerUp) {
-        window.removeEventListener('pointerup', this._onGlobePointerUp);
-        window.removeEventListener('pointercancel', this._onGlobePointerUp);
-      }
 
       this._listeners.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
       this._listeners.length = 0;
