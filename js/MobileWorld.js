@@ -100,15 +100,17 @@
     }
 
     _isGestureExcluded(target) {
-        if (!target || !target.closest) return false;
-        return Boolean(target.closest([
-            'a', 'button:not(.mobile-notch-hitarea)', 'input', 'textarea', 'select',
-            '[contenteditable="true"]', '[data-mobile-gesture-ignore]',
-            '.globe-marker', '.globe-preview', '.globe-preview-wrap', '.project-label',
-            '.project-image', '.contact-button', '.floating-link', '.link-center',
-            '.link-left', '.link-right', '.small-link', '.skill-icon',
-            '.items-grid input', '.no-page-swipe'
-        ].join(',')));
+      if (!target || !target.closest) return false;
+      return Boolean(target.closest([
+        'a', 'button:not(.mobile-notch-hitarea)', 'input', 'textarea', 'select',
+        '[contenteditable="true"]', '[data-mobile-gesture-ignore]',
+        '.gallery-container', '.mg-theme-stack', '.mg-host',
+        '.cesium-viewer', '.cesium-widget', '.cesium-widget canvas',
+        '.globe-marker', '.globe-preview', '.globe-preview-wrap', '.project-label',
+        '.project-image', '.contact-button', '.floating-link', '.link-center',
+        '.link-left', '.link-right', '.small-link', '.skill-icon',
+        '.items-grid input', '.no-page-swipe'
+      ].join(',')));
     }
 
     _handlePointerDown(event) {

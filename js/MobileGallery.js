@@ -470,6 +470,13 @@
       controller.enableTranslate = false;
       controller.enableTilt = false;
       controller.enableLook = false;
+
+      // 1 палец — только вращение, 2 пальца — только zoom (pinch)
+      controller.rotateEventTypes = Cesium.CameraEventType.LEFT_DRAG;
+      controller.zoomEventTypes = Cesium.CameraEventType.PINCH;
+      controller.tiltEventTypes = [];
+      controller.translateEventTypes = [];
+      controller.lookEventTypes = [];
     }
 
     // -------------------------------------------------------------------------
