@@ -16,7 +16,8 @@ body.mobile-mode #page4 .page4-container {
   height: auto !important;
   min-height: 100% !important;
   overflow: visible !important;
-  padding: calc(var(--safe-top) + 50px) max(25px, var(--safe-right)) calc(var(--safe-bottom) + 36px) max(25px, var(--safe-left)) !important;
+  /* padding: calc(var(--safe-top) + 50px) max(25px, var(--safe-right)) calc(var(--safe-bottom) + 36px) max(25px, var(--safe-left)) !important; */
+  padding: 25px 0px;
   box-sizing: border-box;
 }
 
@@ -25,7 +26,7 @@ body.mobile-mode #page4 .items-grid {
   grid-template-columns: 1fr;
   gap: 20px;
   width: 100%;
-  padding: 0 24px;
+  padding: 0 0px;
   margin: 0 0 20px;
   box-sizing: border-box;
 }
@@ -33,7 +34,7 @@ body.mobile-mode #page4 .items-grid {
 body.mobile-mode #page4 .item-card {
   width: 100%;
   min-width: 0;
-  padding: 12px;
+  padding: 10px;
   border-radius: 18px;
   display: flex;
   flex-direction: column;
@@ -52,7 +53,9 @@ body.mobile-mode #page4 .card-image-container {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  margin-bottom: 5px;
+  margin-top: 0px;
+  margin-bottom: -40px;
+  z-index: 10;
 }
 
 body.mobile-mode #page4 .card-image {
@@ -74,18 +77,20 @@ body.mobile-mode #page4 .card-text-container {
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  padding: 0px 20px;
   display: flex;
   flex-direction: column;
+  z-index: 11;
 }
 
 /* Заголовок — шрифт constantchoice_RARE (как на десктопе) + крупный размер из @media 768 */
 body.mobile-mode #page4 .card-title {
   font-family: 'constantchoice_RARE', 'Inter', system-ui, sans-serif;
-  font-size: 48pt;
+  font-size: 26pt;
   font-weight: 400;
   color: #999999;
   line-height: 1.08;
-  margin: 0 0 -18px 12px;
+  margin: 0 0 -18px 0px;
   text-align: left;
   background: transparent;
   border: none;
@@ -99,9 +104,9 @@ body.mobile-mode #page4 .card-title {
 /* Описание — 24pt, line-height 34px (из @media 768) */
 body.mobile-mode #page4 .card-description {
   width: 100%;
-  margin: 0 0 0 12px;
+  margin: 0 0 0 2px;
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: 24pt;
+  font-size: 16pt;
   font-weight: 200;
   line-height: 34px;
   color: #999999;
@@ -137,19 +142,20 @@ body.mobile-mode #page4 .card-description-paragraph:last-child {
 
 body.mobile-mode #page4 .card-bottom {
   display: flex;
+  flex-direction: column;
   gap: 15px;
   margin-top: 10px;
   align-items: stretch;
 }
 
-/* Мета — 24pt, line-height 34px, max-width 60% (из @media 768) */
 body.mobile-mode #page4 .card-meta {
-  flex: 1;
-  max-width: 60%;
+  flex: 1 1 auto;
+  max-width: 100%;
   min-width: 0;
-  margin: 0 0 0 12px;
+  padding: 0px 20px;
+  margin: 0 0 -18px 2px;
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: 24pt;
+  font-size: 16pt;
   line-height: 34px;
   color: #999999;
   display: flex;
@@ -160,7 +166,7 @@ body.mobile-mode #page4 .card-meta {
 }
 
 body.mobile-mode #page4 .card-meta p {
-  margin: 0 0 12pt 0;
+  margin: 0 0 0pt 0;
   font-weight: 200;
   color: #999999;
   display: flex;
@@ -185,15 +191,17 @@ body.mobile-mode #page4 .card-meta-value {
   word-break: break-word;
 }
 
-/* Контактная карточка — max-width 40% (из @media 768) */
 body.mobile-mode #page4 .card-contact {
-  flex: 1;
+  flex: 0 0 auto;
   position: relative;
   border-radius: 20px;
-  max-width: 40%;
+  max-width: 100%;
+  width: 100%;
+  padding: 0px 7px;
   overflow: hidden;
-  height: 0;
+  height: auto;
   min-height: 0;
+  aspect-ratio: 21 / 7; /* или 3/4 — подбери, чтобы картинка не была сплющена */
 }
 
 body.mobile-mode #page4 .contact-container {
@@ -223,7 +231,7 @@ body.mobile-mode #page4 .contact-button {
   bottom: 10px;
   left: 10px;
   right: 10px;
-  min-height: 90%;
+  min-height: 80%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -262,11 +270,10 @@ body.mobile-mode #page4 .contact-button[data-platform="gumroad"]:hover { backgro
 body.mobile-mode #page4 .contact-button[data-platform="threads"]:hover { background: rgba(0, 0, 0, 0.66); }
 body.mobile-mode #page4 .contact-button[data-platform="default"]:hover { background: rgba(255, 255, 255, 0.2); }
 
-/* Нижний баннер — padding 0 25px (из @media 768) */
 body.mobile-mode #page4 .bottom-banner {
   width: 100%;
-  margin: 0;
-  padding: 0 25px;
+  margin-top: -20px;
+  padding: 0 0px;
   border-radius: 20px;
   overflow: hidden;
   box-sizing: border-box;
