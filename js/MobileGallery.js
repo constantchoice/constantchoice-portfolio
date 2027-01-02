@@ -2,13 +2,10 @@
  * MobileGallery — два синхронизированных Cesium Viewer (light / dark)
  * для мобильной Gallery + HTML-маркеры и превью проектов.
  *
- * Стек слоёв в Gallery:
- *   lightHost (z=0) — светлая планета
- *   darkHost  (z=2) — тёмная планета, clip-path = маска плашки
- *   revealViewport (z=1) — движущаяся плашка (в planetStack)
- *   HTML-маркеры/превью — в galleryContainer (выше planetStack)
- *
- * Маркеры/превью — ОДИН набор, привязан к активному Viewer'у (light/dark по теме).
+ * Взаимодействие:
+ *   - pointerdown на шаре (pickEllipsoid) → Cesium (rotate 1 палец / zoom 2 пальца)
+ *   - pointerdown вне шара → свайп (Cesium отключается, MobileWorld листает)
+ *   - zoomFactor 1.5 (быстрее pinch-zoom)
  */
 (function (global) {
   'use strict';
@@ -52,12 +49,15 @@
       this._transitionDirection = null;
       this._lastMaskDetail = null;
 
-      // Превью (веер вокруг маркера)
       this._previewsVisible = false;
+
+      // Флаг: текущий жест — свайп (не Cesium), т.к. pointerdown был вне шара
+      this._globeSwipe = false;
 
       this._build();
       this._bindMask();
       this._bindResize();
+      this._bindGlobePick();
       this._startMarkerLoop();
 
       console.log('[MobileGallery] init, theme =', this.currentTheme);
@@ -170,6 +170,11 @@
         });
       }
 
+      // Скрыть Cesium ion кредиты
+      if (viewer._cesiumWidget && viewer._cesiumWidget._creditContainer) {
+        viewer._cesiumWidget._creditContainer.style.display = 'none';
+      }
+
       const scene = viewer.scene;
       if (scene.skyAtmosphere) scene.skyAtmosphere.show = themeCfg.skyAtmosphere;
       scene.backgroundColor = themeCfg.backgroundColor || Cesium.Color.TRANSPARENT;
@@ -248,6 +253,9 @@
       controller.inertiaSpin = cameraCfg.inertiaSpin ?? 0.9;
       controller.inertiaTranslate = cameraCfg.inertiaTranslate ?? 0.9;
 
+      // Ускоренный pinch-zoom (в 1.5 раза)
+      controller.zoomFactor = 1.5;
+
       const initial = this.cfg.initialCamera || { lat: 20, lng: 0, height: 25000000 };
       viewer.camera.setView({
         destination: Cesium.Cartesian3.fromDegrees(initial.lng, initial.lat, initial.height)
@@ -263,6 +271,65 @@
       controller.enableLook = false;
 
       return viewer;
+    }
+
+    // -------------------------------------------------------------------------
+    // Pick: шар vs пустое пространство (для свайпа вне шара)
+    // -------------------------------------------------------------------------
+
+    _bindGlobePick() {
+      const Cesium = global.Cesium;
+
+      // capture-фаза: до того как Cesium (на canvas) обработает pointerdown
+      this._onGlobePointerDown = (e) => {
+        if (this._destroyed) return;
+        if (!this._isGalleryActive(this.world?.pageProgress)) return;
+
+        const viewer = this.activeViewer;
+        if (!viewer) return;
+
+        const canvas = viewer.scene.canvas;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        // pickEllipsoid: если луч попал в эллипсоид (шар) — onGlobe=true
+        let onGlobe = false;
+        try {
+          const cartesian = viewer.scene.camera.pickEllipsoid(
+            new Cesium.Cartesian2(x, y),
+            viewer.scene.globe.ellipsoid
+          );
+          onGlobe = Boolean(cartesian);
+        } catch (err) {
+          onGlobe = false;
+        }
+
+        if (onGlobe) {
+          // На шаре — Cesium rotate/zoom
+          this._globeSwipe = false;
+          this._setControllerEnabled(viewer, true);
+        } else {
+          // Вне шара — свайп: отключаем Cesium, помечаем _globeSwipe
+          this._globeSwipe = true;
+          this._setControllerEnabled(viewer, false);
+        }
+      };
+
+      this._onGlobePointerUp = () => {
+        if (this._destroyed) return;
+        if (this._globeSwipe) {
+          this._globeSwipe = false;
+          // Восстановить Cesium-контроллер для активного Viewer'а
+          const viewer = this.activeViewer;
+          if (viewer) this._setControllerEnabled(viewer, true);
+        }
+      };
+
+      // capture на galleryContainer (родитель planetStack/canvas)
+      this.galleryContainer.addEventListener('pointerdown', this._onGlobePointerDown, true);
+      window.addEventListener('pointerup', this._onGlobePointerUp);
+      window.addEventListener('pointercancel', this._onGlobePointerUp);
     }
 
     // -------------------------------------------------------------------------
@@ -472,11 +539,12 @@
       controller.enableLook = false;
 
       // 1 палец — только вращение, 2 пальца — только zoom (pinch)
-      controller.rotateEventTypes = Cesium.CameraEventType.LEFT_DRAG;
-      controller.zoomEventTypes = Cesium.CameraEventType.PINCH;
+      controller.rotateEventTypes = global.Cesium.CameraEventType.LEFT_DRAG;
+      controller.zoomEventTypes = global.Cesium.CameraEventType.PINCH;
       controller.tiltEventTypes = [];
       controller.translateEventTypes = [];
       controller.lookEventTypes = [];
+      controller.zoomFactor = 1.5;
     }
 
     // -------------------------------------------------------------------------
@@ -532,7 +600,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // Маркеры / превью (HTML-слой, привязан к активному Viewer'у)
+    // Маркеры / превью
     // -------------------------------------------------------------------------
 
     _startMarkerLoop() {
@@ -568,7 +636,6 @@
 
       if (this._previewsVisible) this._updatePreviewsScale(h);
 
-      // Позиционирование маркеров
       for (const project of this.projects) {
         const el = project._domEl;
         if (!el) continue;
@@ -607,7 +674,6 @@
     }
 
     _createMarkerElement(project) {
-      const pcfg = this.cfg.previews || {};
       const el = document.createElement('div');
       el.className = 'globe-marker';
       el.setAttribute('data-platform', project.platform || 'default');
@@ -908,7 +974,8 @@
         theme: this.currentTheme,
         transitionDirection: this._transitionDirection,
         activeViewer: this.activeViewer === this.darkViewer ? 'dark' : 'light',
-        projects: this.projects.length
+        projects: this.projects.length,
+        globeSwipe: this._globeSwipe
       };
     }
 
@@ -921,12 +988,19 @@
       if (this._resizeHandler) window.removeEventListener('resize', this._resizeHandler);
       if (this._resizeRaf) cancelAnimationFrame(this._resizeRaf);
 
+      if (this._onGlobePointerDown) {
+        this.galleryContainer?.removeEventListener('pointerdown', this._onGlobePointerDown, true);
+      }
+      if (this._onGlobePointerUp) {
+        window.removeEventListener('pointerup', this._onGlobePointerUp);
+        window.removeEventListener('pointercancel', this._onGlobePointerUp);
+      }
+
       this._listeners.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
       this._listeners.length = 0;
       this._cameraSyncRemovers.forEach(remove => { try { remove(); } catch (e) {} });
       this._cameraSyncRemovers.length = 0;
 
-      // Удаляем маркеры/превью
       this.projects.forEach(p => {
         if (p._domEl) p._domEl.remove();
         if (p._previewEls) p._previewEls.forEach(({ wrap }) => wrap.remove());
