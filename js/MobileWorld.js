@@ -124,6 +124,9 @@
         this._gesture = {
           pointerId: event.pointerId,
           pointerType: event.pointerType,
+          // Cesium captures pointerdown on its canvas. Do not steal that capture
+          // later when a drag outside the globe becomes a page swipe.
+          cesiumPointer: Boolean(event.target?.closest?.('.cesium-widget canvas')),
           fromNotch,
           axis: null,
           startX: event.clientX,
@@ -188,7 +191,9 @@
 
           gesture.moved = true;
           this.isDragging = true;
-          this._capturePointer(event.pointerId);
+          // Keep Cesium's canvas capture intact so it receives pointerup and
+          // can remove this contact from its internal multi-touch tracker.
+          if (!gesture.cesiumPointer) this._capturePointer(event.pointerId);
         }
 
         if (gesture.axis === 'page') {

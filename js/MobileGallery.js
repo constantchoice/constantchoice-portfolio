@@ -51,8 +51,12 @@
 
       this._previewsVisible = false;
 
-      // Флаг: текущий жест — свайп (не Cesium), т.к. pointerdown был вне шара
+      // Единый владелец текущей последовательности касаний.
+      // globe = Cesium, page = горизонтальный свайп страницы,
+      // notch / overlay = жест принадлежит соответствующему HTML-элементу.
       this._globeSwipe = false;
+      this._globePointers = new Set();
+      this._globeGestureOwner = null;
 
       this._build();
       this._bindMask();
@@ -279,55 +283,94 @@
 
     _bindGlobePick() {
       const Cesium = global.Cesium;
+      const overlaySelector = [
+        'a', 'button:not(.mobile-notch-hitarea)', 'input', 'textarea', 'select',
+        '[contenteditable="true"]', '[data-mobile-gesture-ignore]',
+        '.globe-marker', '.globe-preview', '.globe-preview-wrap',
+        '.project-label', '.project-image', '.contact-button',
+        '.floating-link', '.link-center', '.link-left', '.link-right',
+        '.small-link', '.skill-icon', '.items-grid input', '.no-page-swipe'
+      ].join(',');
 
-      // capture-фаза: до того как Cesium (на canvas) обработает pointerdown
+      // Capture на document нужен, чтобы первый палец на чёлке тоже фиксировал
+      // владельца жеста до того, как второй палец попадёт на canvas Cesium.
       this._onGlobePointerDown = (e) => {
         if (this._destroyed) return;
-        if (!this._isGalleryActive(this.world?.pageProgress)) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+        const target = e.target;
+        const fromNotch = Boolean(target?.closest?.('.mobile-notch-hitarea'));
+        const inGallery = Boolean(
+          this.galleryContainer &&
+          (target === this.galleryContainer || this.galleryContainer.contains(target))
+        );
+
+        // Первый палец выбирает владельца. Второй и последующие пальцы
+        // присоединяются к тому же жесту, но не переклассифицируют его.
+        if (this._globePointers.size === 0) {
+          if (!this._isGalleryActive(this.world?.pageProgress)) return;
+          if (!fromNotch && !inGallery) return;
+
+          const viewer = this.activeViewer;
+          if (!viewer) return;
+
+          if (fromNotch) {
+            this._globeGestureOwner = 'notch';
+          } else {
+            const canvas = viewer.scene.canvas;
+            const isCanvas = target === canvas || target?.closest?.('.cesium-widget canvas') === canvas;
+            const isOverlay = Boolean(target?.closest?.(overlaySelector));
+
+            if (isOverlay) {
+              this._globeGestureOwner = 'overlay';
+            } else if (!isCanvas) {
+              // Пустая область оболочки галереи — это свайп страницы.
+              this._globeGestureOwner = 'page';
+            } else {
+              const rect = canvas.getBoundingClientRect();
+              const x = e.clientX - rect.left;
+              const y = e.clientY - rect.top;
+              let onGlobe = false;
+
+              try {
+                const cartesian = viewer.scene.camera.pickEllipsoid(
+                  new Cesium.Cartesian2(x, y),
+                  viewer.scene.globe.ellipsoid
+                );
+                onGlobe = Boolean(cartesian);
+              } catch (error) {
+                onGlobe = false;
+              }
+
+              this._globeGestureOwner = onGlobe ? 'globe' : 'page';
+            }
+          }
+        }
+
+        this._globePointers.add(e.pointerId);
+        this._globeSwipe = this._globeGestureOwner === 'page';
 
         const viewer = this.activeViewer;
-        if (!viewer) return;
-
-        const canvas = viewer.scene.canvas;
-        const rect = canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        // pickEllipsoid: если луч попал в эллипсоид (шар) — onGlobe=true
-        let onGlobe = false;
-        try {
-          const cartesian = viewer.scene.camera.pickEllipsoid(
-            new Cesium.Cartesian2(x, y),
-            viewer.scene.globe.ellipsoid
-          );
-          onGlobe = Boolean(cartesian);
-        } catch (err) {
-          onGlobe = false;
-        }
-
-        if (onGlobe) {
-          // На шаре — Cesium rotate/zoom
-          this._globeSwipe = false;
-          this._setControllerEnabled(viewer, true);
-        } else {
-          // Вне шара — свайп: отключаем Cesium, помечаем _globeSwipe
-          this._globeSwipe = true;
-          this._setControllerEnabled(viewer, false);
+        if (viewer) {
+          this._setControllerEnabled(viewer, this._globeGestureOwner === 'globe');
         }
       };
 
-      this._onGlobePointerUp = () => {
-        if (this._destroyed) return;
-        if (this._globeSwipe) {
-          this._globeSwipe = false;
-          // Восстановить Cesium-контроллер для активного Viewer'а
-          const viewer = this.activeViewer;
-          if (viewer) this._setControllerEnabled(viewer, true);
-        }
+      this._onGlobePointerUp = (e) => {
+        if (this._destroyed || !this._globePointers.has(e.pointerId)) return;
+
+        this._globePointers.delete(e.pointerId);
+        if (this._globePointers.size > 0) return;
+
+        // Контроллер возвращается только после завершения всей multi-touch-сессии.
+        this._globeGestureOwner = null;
+        this._globeSwipe = false;
+
+        const viewer = this.activeViewer;
+        if (viewer) this._setControllerEnabled(viewer, true);
       };
 
-      // capture на galleryContainer (родитель planetStack/canvas)
-      this.galleryContainer.addEventListener('pointerdown', this._onGlobePointerDown, true);
+      document.addEventListener('pointerdown', this._onGlobePointerDown, true);
       window.addEventListener('pointerup', this._onGlobePointerUp);
       window.addEventListener('pointercancel', this._onGlobePointerUp);
     }
@@ -520,8 +563,9 @@
       if (!viewer) return;
       const changed = this.activeViewer !== viewer;
       this.activeViewer = viewer;
-      this._setControllerEnabled(this.lightViewer, viewer === this.lightViewer);
-      this._setControllerEnabled(this.darkViewer, viewer === this.darkViewer);
+      const gestureAllowsCamera = !this._globeGestureOwner || this._globeGestureOwner === 'globe';
+      this._setControllerEnabled(this.lightViewer, viewer === this.lightViewer && gestureAllowsCamera);
+      this._setControllerEnabled(this.darkViewer, viewer === this.darkViewer && gestureAllowsCamera);
       if (changed) {
         const otherViewer = viewer === this.lightViewer ? this.darkViewer : this.lightViewer;
         this._copyCamera(viewer, otherViewer);
@@ -975,13 +1019,18 @@
         transitionDirection: this._transitionDirection,
         activeViewer: this.activeViewer === this.darkViewer ? 'dark' : 'light',
         projects: this.projects.length,
-        globeSwipe: this._globeSwipe
+        globeSwipe: this._globeSwipe,
+        globeGestureOwner: this._globeGestureOwner,
+        activePointers: this._globePointers.size
       };
     }
 
     destroy() {
       if (this._destroyed) return;
       this._destroyed = true;
+      this._globePointers?.clear();
+      this._globeGestureOwner = null;
+      this._globeSwipe = false;
 
       if (this._markerRaf) cancelAnimationFrame(this._markerRaf);
       if (this._resizeObserver) this._resizeObserver.disconnect();
@@ -989,7 +1038,7 @@
       if (this._resizeRaf) cancelAnimationFrame(this._resizeRaf);
 
       if (this._onGlobePointerDown) {
-        this.galleryContainer?.removeEventListener('pointerdown', this._onGlobePointerDown, true);
+        document.removeEventListener('pointerdown', this._onGlobePointerDown, true);
       }
       if (this._onGlobePointerUp) {
         window.removeEventListener('pointerup', this._onGlobePointerUp);
