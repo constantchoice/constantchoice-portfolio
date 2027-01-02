@@ -1,0 +1,49 @@
+/* ============================================================================
+   Mobile — page2 (Gallery)
+   Контентные стили Gallery под body.mobile-mode.
+   Shell (gallery-container, planetStack, hosts) — в mobile.css / MobileGallery.
+   ============================================================================ */
+
+body.mobile-mode #page2 {
+  overflow: hidden !important;
+  touch-action: pan-y;
+}
+
+body.mobile-mode #page2 .page-content {
+  pointer-events: none;
+}
+
+body.mobile-mode #page2 .gallery-container {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  touch-action: none;
+}
+
+body.mobile-mode #page2 .cesium-viewer,
+body.mobile-mode #page2 .cesium-widget,
+body.mobile-mode #page2 .cesium-widget canvas {
+  touch-action: none;
+}
+
+/* Маркеры проектов */
+body.mobile-mode .globe-marker {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
+/* Превью (веер) */
+body.mobile-mode .globe-preview-wrap {
+  /* позиционируется из JS */
+}
+
+body.mobile-mode .globe-preview {
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+/* Hover/переходы маркеров и превью на мобиле не работают — можно удалить */
+/* body.mobile-mode .globe-marker:hover { ... } */
+/* body.mobile-mode .globe-preview:hover { ... } */

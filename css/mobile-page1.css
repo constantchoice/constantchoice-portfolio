@@ -1,0 +1,41 @@
+/* ============================================================================
+   Mobile — page1 (Main)
+   Полная копия контентных стилей Main под body.mobile-mode.
+   Hover/анимации помечены — на мобиле не работают, можно удалить.
+   ============================================================================ */
+
+body.mobile-mode #page1 .page-content {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: 100%;
+  height: 100%;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+/* Подпись (AnimatedSignature) */
+body.mobile-mode #page1 .signature-container {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  width: min(86vw, 680px);
+  max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 32px);
+  height: auto;
+  margin: 0 auto;
+  /* на мобиле canvas/подпись центрируется; hover/transition не применяются */
+}
+
+body.mobile-mode #page1 .signature-container svg,
+body.mobile-mode #page1 .signature-container canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Hover/переходы для подписи на мобиле не работают — можно удалить */
+/* body.mobile-mode #page1 .signature-container:hover { ... } */
