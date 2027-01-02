@@ -280,11 +280,9 @@
     _bindGlobePick() {
       const Cesium = global.Cesium;
 
-      // capture-фаза: до того как Cesium (на canvas) обработает pointerdown
       this._onGlobePointerDown = (e) => {
         if (this._destroyed) return;
         if (!this._isGalleryActive(this.world?.pageProgress)) return;
-
         const viewer = this.activeViewer;
         if (!viewer) return;
 
@@ -292,25 +290,25 @@
         const rect = canvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
+        const winPos = new Cesium.Cartesian2(x, y);
 
-        // pickEllipsoid: если луч попал в эллипсоид (шар) — onGlobe=true
         let onGlobe = false;
         try {
-          const cartesian = viewer.scene.camera.pickEllipsoid(
-            new Cesium.Cartesian2(x, y),
-            viewer.scene.globe.ellipsoid
-          );
+          const cartesian = viewer.scene.camera.pickEllipsoid(winPos, viewer.scene.globe.ellipsoid);
           onGlobe = Boolean(cartesian);
+          if (!onGlobe) {
+            // fallback: pick (если что-то под курсором — считаем шаром/объектом)
+            const picked = viewer.scene.pick(winPos);
+            if (picked) onGlobe = true;
+          }
         } catch (err) {
           onGlobe = false;
         }
 
         if (onGlobe) {
-          // На шаре — Cesium rotate/zoom
           this._globeSwipe = false;
           this._setControllerEnabled(viewer, true);
         } else {
-          // Вне шара — свайп: отключаем Cesium, помечаем _globeSwipe
           this._globeSwipe = true;
           this._setControllerEnabled(viewer, false);
         }
@@ -318,18 +316,16 @@
 
       this._onGlobePointerUp = () => {
         if (this._destroyed) return;
-        if (this._globeSwipe) {
-          this._globeSwipe = false;
-          // Восстановить Cesium-контроллер для активного Viewer'а
-          const viewer = this.activeViewer;
-          if (viewer) this._setControllerEnabled(viewer, true);
-        }
+        // Всегда сбрасываем флаг и восстанавливаем Cesium для активного Viewer'а
+        this._globeSwipe = false;
+        const viewer = this.activeViewer;
+        if (viewer) this._setControllerEnabled(viewer, true);
       };
 
-      // capture на galleryContainer (родитель planetStack/canvas)
       this.galleryContainer.addEventListener('pointerdown', this._onGlobePointerDown, true);
       window.addEventListener('pointerup', this._onGlobePointerUp);
       window.addEventListener('pointercancel', this._onGlobePointerUp);
+      window.addEventListener('blur', this._onGlobePointerUp);
     }
 
     // -------------------------------------------------------------------------
@@ -537,14 +533,6 @@
       controller.enableTranslate = false;
       controller.enableTilt = false;
       controller.enableLook = false;
-
-      // 1 палец — только вращение, 2 пальца — только zoom (pinch)
-      controller.rotateEventTypes = global.Cesium.CameraEventType.LEFT_DRAG;
-      controller.zoomEventTypes = global.Cesium.CameraEventType.PINCH;
-      controller.tiltEventTypes = [];
-      controller.translateEventTypes = [];
-      controller.lookEventTypes = [];
-      controller.zoomFactor = 1.5;
     }
 
     // -------------------------------------------------------------------------
