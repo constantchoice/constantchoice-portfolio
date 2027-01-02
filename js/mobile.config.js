@@ -55,10 +55,10 @@
     },
     GALLERY: {
     light: {
-        backgroundColor: Cesium.Color.TRANSPARENT,
+        backgroundColor: Cesium.Color.WHITE,
         skyBox: false,
         skyAtmosphere: false,
-        webglAlpha: true,
+        webglAlpha: false,
         imagery: { brightness: 1.05, contrast: 1.0, gamma: 1.0, hue: 0.0, saturation: 1.0 },
         cssFilter: { enabled: true, brightness: 1.05, contrast: 1.0, saturate: 1.0, hueRotate: 0, sepia: 0, grayscale: 0, invert: 0 },
         atmosphere: { hueShift: 0.0, saturationShift: -0.1, brightnessShift: 0.05 },
