@@ -118,8 +118,9 @@
         if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
 
         const fromNotch = this._isNotchTarget(event.target);
-        if (!fromNotch && this._isGestureExcluded(event.target)) return;
-        
+        const globeSwipe = Boolean(global.mobileApp?._managers?.gallery?._globeSwipe);
+        if (!fromNotch && !globeSwipe && this._isGestureExcluded(event.target)) return;
+
         this._gesture = {
           pointerId: event.pointerId,
           pointerType: event.pointerType,
