@@ -54,8 +54,6 @@
         ],
     },
     GALLERY: {
-    // Два Viewer: light / dark. Конфиги 1:1 из ProjectGallery.config.
-    // Позже (оптимизация) сюда можно добавить resolutionScale, DPR, msaa и т.д.
     light: {
         backgroundColor: Cesium.Color.WHITE,
         skyBox: false,

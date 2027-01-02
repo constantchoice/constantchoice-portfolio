@@ -700,6 +700,7 @@ class Page4Manager {
     }
     
     alignRowHeights() {
+        if (document.body.classList.contains('mobile-mode')) return;
         const grid = document.getElementById('itemsGrid');
         if (!grid) return;
         
