@@ -25,6 +25,7 @@ body.mobile-mode #page1 .signature-container {
   transform: none;
   width: min(86vw, 680px);
   max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 32px);
+  min-width: 140%;
   height: auto;
   margin: 0 auto;
   /* на мобиле canvas/подпись центрируется; hover/transition не применяются */

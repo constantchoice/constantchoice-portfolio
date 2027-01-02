@@ -17,7 +17,7 @@ body.mobile-mode #page4 .page4-container {
   min-height: 100% !important;
   overflow: visible !important;
   /* padding: calc(var(--safe-top) + 50px) max(25px, var(--safe-right)) calc(var(--safe-bottom) + 36px) max(25px, var(--safe-left)) !important; */
-  padding: 25px 0px;
+  padding: 25px 0 50px 0;
   box-sizing: border-box;
 }
 
@@ -274,7 +274,7 @@ body.mobile-mode #page4 .bottom-banner {
   width: 100%;
   margin-top: -20px;
   padding: 0 0px;
-  border-radius: 20px;
+  border-radius: 0px;
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -282,8 +282,8 @@ body.mobile-mode #page4 .bottom-banner {
 body.mobile-mode #page4 .banner-image {
   width: 100%;
   aspect-ratio: 21 / 9;
+  border-radius: 20px 20px 20px 0;
   height: auto;
-  border-radius: 20px;
   object-fit: cover;
   display: block;
 }

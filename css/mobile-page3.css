@@ -245,6 +245,20 @@ body.mobile-mode #page3 .link-left {
   margin-right: 40px;
 }
 
+/* Шторка (reveal) — под контентом, но над фоном страницы */
+body.mobile-mode #page3 > .mobile-theme-reveal-viewport {
+  position: absolute !important;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Контент страницы — поверх шторки */
+body.mobile-mode #page3 > .page3-container {
+  position: relative;
+  z-index: 2;
+}
+
 /* Contact overlay — на мобиле стили те же (см. page3.css), hover помечен */
 /* Копируй сюда .contact-overlay* из page3.css под body.mobile-mode,
    hover/transition помечай как "не работает на мобиле". */

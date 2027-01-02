@@ -229,6 +229,10 @@ body.mobile-mode .mobile-notch-shape {
   transition: none !important;
 }
 
+body.mobile-mode .cesium-widget-credits {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   body.mobile-mode .mobile-content-track,
   body.mobile-mode .mobile-theme-track {
