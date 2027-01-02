@@ -205,7 +205,7 @@
         const pp = themeCfg.postProcess;
         if (pp.bloom && pp.bloom.enabled) {
           const bloom = scene.postProcessStages.bloom;
-          bloom.enabled = true;
+          bloom.enabled = false;
           if (pp.bloom.contrast !== undefined) bloom.uniforms.contrast = pp.bloom.contrast;
           if (pp.bloom.brightness !== undefined) bloom.uniforms.brightness = pp.bloom.brightness;
           if (pp.bloom.glowOnly !== undefined) bloom.uniforms.glowOnly = pp.bloom.glowOnly;
